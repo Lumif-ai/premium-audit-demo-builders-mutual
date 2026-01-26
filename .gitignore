@@ -1,0 +1,56 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+node_modules/
+
+# testing
+/coverage
+
+# production builds
+/build
+/dist
+
+# development
+.vite/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# local env files
+.env*
+
+# typescript
+*.tsbuildinfo
+
+# editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files
+Thumbs.db
+
+# Claude files (but keep CLAUDE.md for project instructions)
+.claude/
+claude/
+
+# Documentation files (except CLAUDE.md which contains project instructions)
+API_DOCUMENTATION.md
+IMPROVEMENTS.md
+
+.eslintcache
