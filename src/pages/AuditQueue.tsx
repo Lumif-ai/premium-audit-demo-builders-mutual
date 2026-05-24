@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import Badge from "../components/Badge";
-import { getAllAuditsWithPolicies, getUpcomingAuditPolicies, calculateAuditDueDate, createAudit } from "../services/mockDataService";
+import { getAllAuditsWithPolicies, getUpcomingAuditPolicies, calculateAuditDueDate, createAudit, getPolicyById } from "../services/mockDataService";
+import { sendAuditInitiationEmail } from "../services/emailService";
 
 export default function AuditQueue() {
   const navigate = useNavigate();
@@ -33,16 +34,30 @@ export default function AuditQueue() {
     navigate(`/audit/${auditId}`);
   };
 
-  const handleStartAudit = (policyId: string, e: React.MouseEvent) => {
+  const handleStartAudit = async (policyId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
+      // Get policy details
+      const policy = getPolicyById(policyId);
+      if (!policy) {
+        alert(`Policy not found.`);
+        return;
+      }
+
       // Create a new audit with initial timeline
       const newAudit = createAudit(policyId, "VIRTUAL");
+      
+      // Send email notification (non-blocking - errors are handled gracefully)
+      sendAuditInitiationEmail(policy, newAudit).catch((error) => {
+        // Error is already logged in emailService, but we can log here too if needed
+        console.error("Email notification failed, but audit was created successfully:", error);
+      });
+
       // Navigate to the audit overview page
       navigate(`/audit/${newAudit.id}`);
     } catch (error) {
       console.error("Failed to create audit:", error);
-      alert("Failed to start audit. Please try again.");
+      alert(`Failed to start audit: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   };
 

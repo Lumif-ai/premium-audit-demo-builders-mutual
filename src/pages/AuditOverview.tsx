@@ -1,23 +1,71 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import AuditTimeline from "../components/AuditTimeline";
 import Badge from "../components/Badge";
 import AiAgentWorklogCard from "../components/AiAgentWorklogCard";
 import AiExecutiveReportCard from "../components/AiExecutiveReportCard";
+import MeetingRecordingUpload from "../components/MeetingRecordingUpload";
 import {
   getAuditById,
   getPolicyById,
   getDocumentsByAuditId,
   getAISuggestionsByAuditId,
+  uploadMeetingRecording,
 } from "../services/mockDataService";
 
 export default function AuditOverview() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [refreshKey, setRefreshKey] = useState(0);
 
+  // refreshKey is used to force re-render and re-fetch data after uploads
   const audit = id ? getAuditById(id) : undefined;
   const policy = audit ? getPolicyById(audit.policyId) : undefined;
   const documents = audit ? getDocumentsByAuditId(audit.id) : [];
   const suggestions = audit ? getAISuggestionsByAuditId(audit.id) : [];
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  // Get review step status for polling
+  const reviewStepStatus = audit?.steps.find((step) => step.label === "Audit under review")?.status;
+
+  // Poll for status updates when findings are being generated
+  useEffect(() => {
+    if (!audit || reviewStepStatus !== "CURRENT") return;
+    
+    // Poll every second to check if review is complete
+    const interval = setInterval(() => {
+      setRefreshKey((prev) => prev + 1);
+    }, 1000);
+    
+    // Clear interval after 6 seconds (5 seconds for completion + 1 second buffer)
+    const timeout = setTimeout(() => {
+      clearInterval(interval);
+    }, 6000);
+    
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [audit?.id, reviewStepStatus]);
+
+  const handleRecordingUpload = async (fileOrLink: File | string) => {
+    if (!audit) return;
+    
+    try {
+      uploadMeetingRecording(audit.id, fileOrLink);
+      // Refresh immediately to update timeline and hide meeting recording section
+      handleRefresh();
+      // Delay another refresh to allow processing and findings generation
+      setTimeout(() => {
+        handleRefresh();
+      }, 2500);
+    } catch (error) {
+      console.error("Error uploading meeting recording:", error);
+    }
+  };
 
   if (!audit || !policy) {
     return (
@@ -47,6 +95,23 @@ export default function AuditOverview() {
   ).size;
   const docsParsedCount = documents.filter((d) => d.status === "PARSED").length;
 
+  // Check if audit is currently generating findings (loading state)
+  const isGeneratingFindings = audit.steps.some(
+    (step) => step.label === "Audit under review" && step.status === "CURRENT"
+  );
+
+  // Check if audit has findings (completed or under review)
+  // Note: suggestions may exist even when step is CURRENT (during generation)
+  const hasFindings =
+    audit.status === "COMPLETED" ||
+    audit.steps.some((step) => step.label === "Audit under review" && step.status === "DONE") ||
+    (suggestions.length > 0 && !isGeneratingFindings) ||
+    (audit.premiumIncreaseIdentified !== undefined &&
+     audit.premiumIncreaseIdentified > 0 &&
+     !isGeneratingFindings) ||
+    (audit.misclassifiedWorkers !== undefined && audit.misclassifiedWorkers > 0 && !isGeneratingFindings) ||
+    (audit.subcontractorCoisMissing !== undefined && audit.subcontractorCoisMissing > 0 && !isGeneratingFindings);
+
   return (
     <div className="space-y-6">
       <div>
@@ -56,8 +121,9 @@ export default function AuditOverview() {
         </p>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* KPI Strip - Only show when audit has findings */}
+      {hasFindings && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-caption text-text-muted">Additional Premium Identified</p>
           <p className="text-h2 font-bold text-accent-warning mt-1">
@@ -94,6 +160,7 @@ export default function AuditOverview() {
           </p>
         </div>
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Policy Summary Card */}
@@ -162,12 +229,6 @@ export default function AuditOverview() {
               <dd className="mt-1 text-body text-text-primary">+{audit.predictedChangePercent}%</dd>
             </div>
             <div>
-              <dt className="text-body font-medium text-text-label">Volatility</dt>
-              <dd className="mt-1">
-                <Badge variant={audit.volatility}>{audit.volatility}</Badge>
-              </dd>
-            </div>
-            <div>
               <dt className="text-body font-medium text-text-label">Due Date</dt>
               <dd className="mt-1 text-body text-text-primary">{formatDate(audit.dueDate)}</dd>
             </div>
@@ -178,14 +239,87 @@ export default function AuditOverview() {
       {/* AI Executive Report + Worklog */}
       {(audit.status === "IN_PROGRESS" || audit.status === "COMPLETED") && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <AiExecutiveReportCard policy={policy} audit={audit} suggestions={suggestions} />
+          {isGeneratingFindings ? (
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <h2 className="text-h2 text-text-primary font-semibold mb-4">AI Executive Audit Report</h2>
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <div className="mb-4">
+                    <svg
+                      className="w-16 h-16 mx-auto text-primary animate-spin"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-body text-primary font-medium mb-2">
+                    Generating Executive Summary
+                  </p>
+                  <p className="text-caption text-text-muted max-w-sm">
+                    AI is analyzing all documents and generating comprehensive audit findings...
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : hasFindings ? (
+            <AiExecutiveReportCard policy={policy} audit={audit} suggestions={suggestions} />
+          ) : (
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <h2 className="text-h2 text-text-primary font-semibold mb-4">AI Executive Audit Report</h2>
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <div className="mb-4">
+                    <svg
+                      className="w-16 h-16 mx-auto text-gray-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.5}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-body text-text-muted font-medium mb-2">
+                    Executive Summary Pending
+                  </p>
+                  <p className="text-caption text-text-muted max-w-sm">
+                    The AI executive summary will be generated and displayed here once the audit review is completed.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
           <AiAgentWorklogCard
+            key={refreshKey}
             audit={audit}
             documents={documents}
             suggestions={suggestions}
             onOpenCallSummary={() => navigate(`/audit/${audit.id}/call`)}
+            onDocumentsUpdate={handleRefresh}
           />
         </div>
+      )}
+
+      {/* Meeting Recording Upload - Show for IN_PROGRESS audits only if virtual audit not scheduled */}
+      {audit.status === "IN_PROGRESS" && 
+       !audit.steps.some((step) => step.label === "Virtual audit scheduled" && step.status === "DONE") && (
+        <MeetingRecordingUpload
+          key={refreshKey}
+          auditId={audit.id}
+          onUploadComplete={handleRecordingUpload}
+          onMeetingScheduled={handleRefresh}
+        />
       )}
 
       {/* Multi-State Exposure Segregation */}

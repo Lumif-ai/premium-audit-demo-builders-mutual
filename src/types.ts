@@ -31,7 +31,7 @@ export interface AuditStep {
   label: string;
   icon: string; // map to icon in UI if needed
   timestamp: string;
-  status: "PENDING" | "DONE";
+  status: "PENDING" | "CURRENT" | "DONE";
 }
 
 export interface Audit {

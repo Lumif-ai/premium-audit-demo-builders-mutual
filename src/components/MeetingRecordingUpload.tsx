@@ -1,15 +1,19 @@
 import { useState } from "react";
 import LoadingScreen from "./LoadingScreen";
 import QuoteInsightCard from "./QuoteInsightCard";
+import SystemLogo from "./SystemLogo";
+import { markVirtualAuditScheduled } from "../services/mockDataService";
 
 interface MeetingRecordingUploadProps {
   auditId: string;
-  onUploadComplete: () => void;
+  onUploadComplete: (fileOrLink: File | string) => void;
+  onMeetingScheduled?: () => void; // Optional callback when meeting is scheduled
 }
 
 export default function MeetingRecordingUpload({
   auditId,
   onUploadComplete,
+  onMeetingScheduled,
 }: MeetingRecordingUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadType, setUploadType] = useState<"file" | "link" | null>(null);
@@ -17,6 +21,7 @@ export default function MeetingRecordingUpload({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [uploadedItem, setUploadedItem] = useState<File | string | null>(null);
 
   const processingSteps = [
     { label: "Processing recording...", completed: false, current: false },
@@ -35,12 +40,18 @@ export default function MeetingRecordingUpload({
 
   const handleLinkSubmit = () => {
     if (recordingLink.trim()) {
-      setUploadType("link");
-      handleUpload();
+      handleUpload(recordingLink, "link");
     }
   };
 
-  const handleUpload = async () => {
+  const handleUpload = async (item?: File | string, type?: "file" | "link") => {
+    // Determine what to upload
+    const uploadTypeToUse = type || uploadType;
+    const itemToUpload = item || (uploadTypeToUse === "file" && selectedFile ? selectedFile : recordingLink);
+    
+    if (!itemToUpload) return;
+
+    setUploadedItem(itemToUpload);
     setIsUploading(true);
     setCurrentStep(0);
     setProgress(0);
@@ -67,10 +78,13 @@ export default function MeetingRecordingUpload({
           clearInterval(progressTimer);
           setTimeout(() => {
             setIsUploading(false);
+            if (uploadedItem) {
+              onUploadComplete(uploadedItem);
+            }
             setUploadType(null);
             setRecordingLink("");
             setSelectedFile(null);
-            onUploadComplete();
+            setUploadedItem(null);
           }, 500);
           return prev;
         }
@@ -95,53 +109,62 @@ export default function MeetingRecordingUpload({
     );
   }
 
+  const handleScheduleMeeting = (platform: "zoom" | "teams") => {
+    // In a real app, this would open the scheduling interface
+    // For demo, we'll simulate creating a meeting link
+    const mockLink = platform === "zoom" 
+      ? `https://zoom.us/j/123456789?pwd=mockpassword`
+      : `https://teams.microsoft.com/l/meetup-join/19%3ameeting_mock123`;
+    
+    // Mark virtual audit scheduled as done immediately when meeting is scheduled
+    markVirtualAuditScheduled(auditId);
+    
+    // Trigger refresh in parent component immediately to hide this section
+    if (onMeetingScheduled) {
+      onMeetingScheduled();
+    }
+    
+    setRecordingLink(mockLink);
+    // Auto-submit after a brief delay to simulate scheduling
+    setTimeout(() => {
+      handleUpload(mockLink, "link");
+    }, 500);
+  };
+
   return (
     <QuoteInsightCard title="Add Meeting Recording">
       <div className="space-y-4">
         <p className="text-body text-text-muted">
-          Upload a meeting recording file or provide a Teams/Zoom recording link to extract insights
-          and update AI suggestions.
+          Schedule a virtual audit meeting or upload a recording to extract insights and update AI suggestions.
         </p>
 
-        {/* File Upload Option */}
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary/50 transition-colors">
-          <input
-            type="file"
-            id="recording-file"
-            accept="audio/*,video/*,.mp4,.mp3,.wav,.m4a"
-            className="hidden"
-            onChange={handleFileSelect}
-          />
-          <label
-            htmlFor="recording-file"
-            className="cursor-pointer flex flex-col items-center gap-2"
+        {/* Scheduling Options - Primary CTAs */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => handleScheduleMeeting("zoom")}
+            className="flex flex-col items-center justify-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-primary hover:bg-primary/5 transition-all group"
           >
-            <svg
-              className="w-12 h-12 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-              />
-            </svg>
-            <span className="text-body font-medium text-text-primary">Upload Recording File</span>
-            <span className="text-caption text-text-muted">
-              {selectedFile ? selectedFile.name : "Click to select audio or video file"}
-            </span>
-          </label>
-          {selectedFile && (
-            <button
-              onClick={handleUpload}
-              className="mt-4 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-hover font-medium text-body transition-colors"
-            >
-              Process Recording
-            </button>
-          )}
+            <div className="w-16 h-16 flex items-center justify-center">
+              <SystemLogo systemName="zoom" className="h-12 w-12 object-contain" />
+            </div>
+            <div className="text-center">
+              <span className="text-body font-semibold text-text-primary block">Schedule with Zoom</span>
+              <span className="text-caption text-text-muted">Create a Zoom meeting</span>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handleScheduleMeeting("teams")}
+            className="flex flex-col items-center justify-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-primary hover:bg-primary/5 transition-all group"
+          >
+            <div className="w-16 h-16 flex items-center justify-center">
+              <SystemLogo systemName="teams" className="h-12 w-12 object-contain" />
+            </div>
+            <div className="text-center">
+              <span className="text-body font-semibold text-text-primary block">Schedule with Teams</span>
+              <span className="text-caption text-text-muted">Create a Teams meeting</span>
+            </div>
+          </button>
         </div>
 
         {/* Divider */}
@@ -151,11 +174,14 @@ export default function MeetingRecordingUpload({
           <div className="flex-1 h-px bg-gray-200"></div>
         </div>
 
-        {/* Link Input Option */}
+        {/* Secondary Option: Upload Recording Link */}
         <div className="space-y-2">
           <label htmlFor="recording-link" className="block text-body font-medium text-text-primary">
-            Recording Link (Teams/Zoom)
+            Upload Recording Link
           </label>
+          <p className="text-caption text-text-muted mb-2">
+            If you already have a Teams or Zoom recording link, paste it here
+          </p>
           <div className="flex gap-2">
             <input
               type="text"
@@ -174,6 +200,52 @@ export default function MeetingRecordingUpload({
             </button>
           </div>
         </div>
+
+        {/* File Upload Option - Hidden by default, can be shown if needed */}
+        <details className="group">
+          <summary className="cursor-pointer text-body font-medium text-text-primary hover:text-primary transition-colors">
+            Upload Recording File
+          </summary>
+          <div className="mt-3 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary/50 transition-colors">
+            <input
+              type="file"
+              id="recording-file"
+              accept="audio/*,video/*,.mp4,.mp3,.wav,.m4a"
+              className="hidden"
+              onChange={handleFileSelect}
+            />
+            <label
+              htmlFor="recording-file"
+              className="cursor-pointer flex flex-col items-center gap-2"
+            >
+              <svg
+                className="w-12 h-12 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                />
+              </svg>
+              <span className="text-body font-medium text-text-primary">Select File</span>
+              <span className="text-caption text-text-muted">
+                {selectedFile ? selectedFile.name : "Click to select audio or video file"}
+              </span>
+            </label>
+            {selectedFile && (
+              <button
+                onClick={() => handleUpload(selectedFile, "file")}
+                className="mt-4 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-hover font-medium text-body transition-colors"
+              >
+                Process Recording
+              </button>
+            )}
+          </div>
+        </details>
       </div>
     </QuoteInsightCard>
   );

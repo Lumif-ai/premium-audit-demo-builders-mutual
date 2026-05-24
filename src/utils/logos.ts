@@ -30,6 +30,10 @@ const LOGO_PATHS: Record<string, { local: string; cdn: string }> = {
     local: "/logos/teams.png",
     cdn: "https://logo.clearbit.com/teams.microsoft.com",
   },
+  zoom: {
+    local: "/logos/zoom.png",
+    cdn: "https://st1.zoom.us/homepage/publish/primary/assets/images/zoom-logo-white.png",
+  },
   gmail: {
     local: "/logos/gmail.svg",
     cdn: "https://logo.clearbit.com/google.com",
