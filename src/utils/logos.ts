@@ -1,3 +1,5 @@
+import { asset } from "./asset";
+
 // Logo URLs for connected systems
 // Priority: Local files in /public/logos/ > CDN URLs
 // To use local files, place them in /public/logos/ with these names:
@@ -70,6 +72,7 @@ export const getSystemLogo = (systemName: string): string => {
     return "";
   }
   
-  // Use local files if available, otherwise use CDN
-  return USE_LOCAL_LOGOS ? logoConfig.local : logoConfig.cdn;
+  // Use local files if available, otherwise use CDN. Local paths go through
+  // asset() so they resolve under a GitHub Pages subpath.
+  return USE_LOCAL_LOGOS ? asset(logoConfig.local) : logoConfig.cdn;
 };

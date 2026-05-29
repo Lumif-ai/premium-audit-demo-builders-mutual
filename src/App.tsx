@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import { FilePickerProvider } from './components/FilePickerProvider'
 import Login from './pages/Login'
@@ -14,7 +14,7 @@ import NotFound from './pages/NotFound'
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <FilePickerProvider>
       <Routes>
         <Route path="/login" element={<Login />} />
@@ -34,7 +34,7 @@ function App() {
         </Route>
       </Routes>
       </FilePickerProvider>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 

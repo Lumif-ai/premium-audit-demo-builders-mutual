@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { AuditType } from "../types";
+import { asset } from "../utils/asset";
 
 // ---------------------------------------------------------------------------
 // Pass M.2 — Single-column WYSIWYG audit notification letter
@@ -423,7 +424,7 @@ export default function AuditLetterEditor({
               <div className="border-b-[3px] border-[#C92A39] pb-3 mb-5 flex items-start justify-between gap-4">
                 <div>
                   <img
-                    src="/logos/buildersmutual.svg"
+                    src={asset("logos/buildersmutual.svg")}
                     alt="Builders Mutual"
                     className="h-9 mb-1"
                   />

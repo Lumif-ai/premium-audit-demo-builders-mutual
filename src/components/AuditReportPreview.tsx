@@ -25,6 +25,7 @@ import {
   setReportField,
 } from "../services/mockDataService";
 import InlineEdit from "./InlineEdit";
+import { asset } from "../utils/asset";
 
 // ---------------------------------------------------------------------------
 // Pass Z — Final WC premium audit report preview.
@@ -398,7 +399,7 @@ export default function AuditReportPreview({
             <div className="border-b-[3px] border-[#C92A39] pb-3 mb-6 flex items-start justify-between gap-4">
               <div>
                 <img
-                  src="/logos/buildersmutual.svg"
+                  src={asset("logos/buildersmutual.svg")}
                   alt="Builders Mutual"
                   className="h-10 mb-1"
                 />

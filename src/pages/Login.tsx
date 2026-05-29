@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { asset } from "../utils/asset";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -17,13 +18,13 @@ export default function Login() {
         <div className="flex flex-col items-center">
           <div className="flex items-center gap-3 mb-4">
             <img
-              src="/lumifai-logo.png"
+              src={asset("lumifai-logo.png")}
               alt="Lumif.ai"
               className="h-7 object-contain"
             />
             <span className="text-[10px] uppercase tracking-wider text-text-label">for</span>
             <img
-              src="/logos/buildersmutual.svg"
+              src={asset("logos/buildersmutual.svg")}
               alt="Builders Mutual"
               className="h-6 object-contain"
             />

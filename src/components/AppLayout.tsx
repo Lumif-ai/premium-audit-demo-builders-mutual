@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
+import { asset } from "../utils/asset";
 
 interface NavItem {
   path: string;
@@ -52,13 +53,13 @@ export default function AppLayout() {
         <div className="max-w-container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-5">
             <img
-              src="/lumifai-logo.png"
+              src={asset("lumifai-logo.png")}
               alt="Lumif.ai"
               className="h-8 object-contain"
             />
             <div className="text-[10px] uppercase tracking-wider text-text-label">for</div>
             <img
-              src="/logos/buildersmutual.svg"
+              src={asset("logos/buildersmutual.svg")}
               alt="Builders Mutual"
               className="h-7 object-contain bg-white rounded px-2 py-1"
             />
