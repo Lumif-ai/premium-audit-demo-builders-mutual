@@ -44,6 +44,33 @@ export default function Analytics() {
         <p className="mt-1 text-body text-text-muted">Audit performance insights</p>
       </div>
 
+      {/* Pass F / P — Portfolio YoY headline. Dropped the "Active auditors / N audits per
+          auditor per month" tile (Pass P) — the math didn't match the queue size. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+          <div className="text-caption text-text-label uppercase tracking-wider mb-1">
+            Portfolio uplift YoY
+          </div>
+          <div className="text-h1 font-bold text-primary tabular-nums leading-tight">
+            $1.6M
+          </div>
+          <div className="text-caption text-text-muted mt-1">
+            vs. $1.0M previous year (+60%)
+          </div>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
+          <div className="text-caption text-text-label uppercase tracking-wider mb-1">
+            Audits processed
+          </div>
+          <div className="text-h1 font-bold text-text-primary tabular-nums leading-tight">
+            3,012
+          </div>
+          <div className="text-caption text-text-muted mt-1">
+            trailing 12 months
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Average Audit Uplift by Industry */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

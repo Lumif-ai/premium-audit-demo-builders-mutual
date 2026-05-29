@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Clean Auditor Table v2 | Builders Mutual Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;510;590;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #E94F37;
+    --primary-soft: rgba(233,79,55,0.08);
+
+    --bg-page: #FAFAFA;
+    --bg-surface: #FFFFFF;
+    --bg-row-hover: #FAFAFA;
+    --bg-expanded: #FCFCFD;
+    --bg-source-chip: #F6F7F9;
+
+    --text-primary: #121212;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --text-label: #9CA3AF;
+    --text-disabled: #D1D5DB;
+
+    --border: #EAECEF;
+    --border-subtle: #F0F1F3;
+    --border-strong: #D1D5DB;
+
+    --pill-purple-bg: #F4F0FA;
+    --pill-purple-text: #6D28D9;
+    --pill-orange-bg: #FDF2E5;
+    --pill-orange-text: #B45309;
+    --pill-green-bg: #ECFDF5;
+    --pill-green-text: #047857;
+    --pill-blue-bg: #EFF6FF;
+    --pill-blue-text: #1D4ED8;
+    --pill-gray-bg: #F3F4F6;
+    --pill-gray-text: #4B5563;
+
+    --dot-pending: #D1D5DB;
+    --dot-accepted: #10B981;
+    --dot-dismissed: #9CA3AF;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv01', 'ss03';
+    background: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+  }
+  .page-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .container {
+    padding: 28px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* ==== TABS ==== */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 510;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab .tab-count {
+    background: var(--pill-gray-bg);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .tab.active .tab-count { background: var(--primary-soft); color: var(--primary); }
+
+  /* ==== TOOLBAR ==== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 14px 0;
+    flex-wrap: wrap;
+  }
+  .toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 510;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .toolbar-btn:hover { background: var(--bg-row-hover); }
+  .toolbar-btn svg { width: 13px; height: 13px; opacity: 0.6; }
+  .toolbar-text { color: var(--text-label); font-size: 12px; }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* ==== TABLE ==== */
+  .table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  table.aud {
+    width: 100%;
+    min-width: 1400px;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+  }
+  table.aud thead th {
+    background: var(--bg-surface);
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 510;
+    color: var(--text-label);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+  table.aud thead th .head-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text-label);
+  }
+  table.aud thead th .head-inner:hover { color: var(--text-secondary); }
+  table.aud thead th svg.col-icon { width: 11px; height: 11px; opacity: 0.5; }
+  table.aud thead th .sort-icons {
+    display: inline-flex;
+    flex-direction: column;
+    margin-left: 2px;
+    line-height: 0.6;
+    color: var(--text-disabled);
+    font-size: 8px;
+  }
+  table.aud thead th.sorted .sort-icons { color: var(--primary); }
+  table.aud tbody td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+    color: var(--text-primary);
+  }
+  table.aud tbody tr:hover { background: var(--bg-row-hover); }
+  table.aud tbody tr.row-expanded { background: var(--bg-expanded); }
+  table.aud tbody tr.actioned td { color: var(--text-muted); }
+  table.aud tbody tr.actioned .suggestion-title { color: var(--text-secondary); }
+
+  /* Column widths */
+  col.col-status { width: 36px; }
+  col.col-title { width: 220px; }
+  col.col-cat { width: 130px; }
+  col.col-conf { width: 110px; }
+  col.col-found { width: 320px; }
+  col.col-sources { width: 220px; }
+  col.col-impact { width: 110px; }
+  col.col-reviewed { width: 110px; }
+  col.col-action { width: 130px; }
+
+  /* ==== CELLS ==== */
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-top: 6px;
+  }
+  .status-dot.pending { background: var(--dot-pending); }
+  .status-dot.accepted { background: var(--dot-accepted); }
+  .status-dot.dismissed { background: var(--dot-dismissed); }
+
+  .suggestion-title {
+    font-weight: 510;
+    color: var(--text-primary);
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+  .cat.miscls { background: var(--pill-purple-bg); color: var(--pill-purple-text); }
+  .cat.exp { background: var(--pill-orange-bg); color: var(--pill-orange-text); }
+  .cat.alloc { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .cat.end { background: var(--pill-blue-bg); color: var(--pill-blue-text); }
+
+  .conf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .conf .bar {
+    width: 28px;
+    height: 4px;
+    background: var(--pill-gray-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .conf .bar-fill { height: 100%; border-radius: 2px; }
+  .conf.high .bar-fill { background: #10B981; }
+  .conf.med  .bar-fill { background: #F59E0B; }
+  .conf.low  .bar-fill { background: #D1D5DB; }
+  .conf-label { color: var(--text-label); font-weight: 400; margin-left: 2px; }
+
+  /* "What AI found" cell — truncated by default, expands in place */
+  .found-cell { line-height: 1.5; }
+  .found-brief {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .row-expanded .found-brief { display: none; }
+  .found-full {
+    display: none;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .row-expanded .found-full { display: block; }
+  .found-full p { margin: 0 0 10px 0; }
+  .found-full .quote {
+    background: var(--bg-surface);
+    border-left: 2px solid var(--primary);
+    padding: 8px 12px;
+    margin: 0 0 10px 0;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    border-radius: 0 4px 4px 0;
+    line-height: 1.5;
+  }
+  .found-full .quote-attr {
+    display: block;
+    color: var(--text-label);
+    font-size: 11px;
+    margin-top: 4px;
+    font-style: normal;
+  }
+  .found-full .reclass-note {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0 0 8px 0;
+  }
+  .view-toggle {
+    display: inline-block;
+    margin-top: 4px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 510;
+    cursor: pointer;
+    padding: 0;
+  }
+  .view-toggle:hover { text-decoration: underline; }
+  .row-expanded .view-more { display: none; }
+  .view-less { display: none; }
+  .row-expanded .view-less { display: inline-block; }
+
+  /* Sources cell — vertical stack of clickable chips */
+  .source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg-source-chip);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: all 0.1s;
+    max-width: 100%;
+  }
+  .source-chip:hover {
+    background: white;
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .source-chip svg {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+  .source-chip:hover svg { opacity: 1; }
+  .source-chip .source-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .source-chip .source-meta {
+    color: var(--text-label);
+    font-size: 10.5px;
+    margin-left: 2px;
+  }
+  .source-chip:hover .source-meta { color: var(--primary); opacity: 0.7; }
+  .source-arrow {
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .source-chip:hover .source-arrow { opacity: 0.7; }
+
+  /* Impact cell */
+  .impact-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+  }
+  .impact-input-wrap::before {
+    content: '$';
+    position: absolute;
+    left: 8px;
+    color: var(--text-label);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .impact-input {
+    width: 100px;
+    padding: 4px 8px 4px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    text-align: right;
+    transition: all 0.1s;
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-input:hover {
+    background: var(--bg-page);
+    border-color: var(--border);
+  }
+  .impact-input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .impact-input::placeholder { color: var(--text-label); font-weight: 400; }
+  .impact-input.has-value { font-weight: 510; }
+  .impact-static {
+    font-weight: 510;
+    color: var(--text-primary);
+    padding-left: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-static.zero { color: var(--text-muted); font-weight: 400; }
+  .impact-static.none { color: var(--text-label); font-weight: 400; }
+
+  /* Reviewed cell */
+  .reviewed-cell { font-size: 12px; color: var(--text-muted); }
+  .reviewed-cell .who { color: var(--text-primary); font-weight: 510; display: block; }
+  .reviewed-cell .when { color: var(--text-label); }
+  .reviewed-cell.empty { color: var(--text-disabled); }
+
+  /* Actions */
+  .actions { display: inline-flex; align-items: center; gap: 14px; }
+  .action-link {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 510;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .action-accept { color: var(--primary); }
+  .action-accept:hover { text-decoration: underline; }
+  .action-accept:disabled { color: var(--text-disabled); cursor: not-allowed; }
+  .action-accept:disabled:hover { text-decoration: none; }
+  .action-dismiss { color: var(--text-muted); }
+  .action-dismiss:hover { color: var(--text-primary); }
+  .pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .pill-status.accepted { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .pill-status.dismissed { background: var(--pill-gray-bg); color: var(--pill-gray-text); }
+
+  .table-footer {
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-label);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .design-note {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .design-note strong { color: var(--text-primary); }
+  .design-note ul { margin: 8px 0 0 0; padding-left: 20px; line-height: 1.85; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Auditor Workbench — AI Review</h1>
+  <p>WC-2025-AC-1042 · Acme Construction, Inc. · Q1-Q4 2025 audit window</p>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <div class="tab active">AI Review <span class="tab-count">3</span></div>
+    <div class="tab">Call Summary</div>
+    <div class="tab">Documents</div>
+    <div class="tab">Payroll</div>
+    <div class="tab">Subcontractors</div>
+    <div class="tab">State Exposures</div>
+    <div class="tab">Claims</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="toolbar-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add filter
+    </button>
+    <span class="toolbar-text">No active filters yet</span>
+    <div class="toolbar-right">
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+        Sort
+      </button>
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="aud">
+      <colgroup>
+        <col class="col-status">
+        <col class="col-title">
+        <col class="col-cat">
+        <col class="col-conf">
+        <col class="col-found">
+        <col class="col-sources">
+        <col class="col-impact">
+        <col class="col-reviewed">
+        <col class="col-action">
+      </colgroup>
+      <thead>
+        <tr>
+          <th></th>
+          <th class="sorted">
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/></svg>
+              Suggestion
+              <span class="sort-icons"><span>▲</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10H7z"/></svg>
+              Category
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l3-9 3 9 3-6 3 6 3-3 3 3"/></svg>
+              Confidence
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              What the AI found
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Sources
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Premium impact
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Reviewed
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Row 1: Steel erector (expanded by default to show pattern) -->
+        <tr class="row-expanded">
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Steel erector coded as 5403 Carpentry</span></td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:92%;"></span></span>
+              92<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="found-cell">
+            <div class="found-brief">Insured mentioned an iron crew of three performing structural steel erection. Current payroll groups them under 5403 Carpentry. NCCI Scopes maps this to 5040 Iron Erection.</div>
+            <div class="found-full">
+              <p>Insured mentioned an iron crew of three performing structural steel erection on the call. Current payroll groups these workers under 5403 Carpentry. NCCI Scopes maps structural steel erection to 5040 Iron Erection.</p>
+              <div class="quote">
+                "Yeah we had an iron crew of three out there doing the structural steel. They were on the project for about six weeks."
+                <span class="quote-attr">Insured · call transcript at 14:32</span>
+              </div>
+              <p class="reclass-note">Estimated payroll reclass: $87,400 from 5403 to 5040. You determine the final premium impact.</p>
+            </div>
+            <button class="view-toggle view-more">View more</button>
+            <button class="view-toggle view-less">View less</button>
+          </td>
+          <td>
+            <div class="source-list">
+              <a class="source-chip" href="#transcript-1432" title="Opens Call Summary at 14:32">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="source-name">Call transcript</span>
+                <span class="source-meta">14:32</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#payroll-q3" title="Opens Payroll Q3 2025">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                <span class="source-name">Payroll Q3 2025</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#ncci-5040" title="Opens NCCI Scopes Manual class 5040">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="source-name">NCCI Scopes 5040</span>
+                <span class="source-arrow">↗</span>
+              </a>
+            </div>
+          </td>
+          <td>
+            <span class="impact-input-wrap">
+              <input class="impact-input has-value" value="11,800" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept">Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 2: Uninsured subs (collapsed) -->
+        <tr>
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Uninsured roofing subcontractors</span></td>
+          <td><span class="cat exp">Missing exposure</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:88%;"></span></span>
+              88<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="found-cell">
+            <div class="found-brief">Subcontractor ledger shows ~$150k in roofing subcontractor payments with no corresponding certificates of insurance on file. Unreported exposure.</div>
+            <div class="found-full">
+              <p>Subcontractor ledger shows approximately $150,000 in roofing subcontractor payments with no corresponding certificates of insurance on file. This represents unreported exposure under the policy.</p>
+              <div class="quote">
+                "We request COIs from the smaller roofing contractors but some haven't provided updated certificates. We're working on collecting those."
+                <span class="quote-attr">Insured · call transcript at 18:14</span>
+              </div>
+              <p class="reclass-note">Without proof of independent coverage, this payroll transfers to Acme's policy. You determine the final premium impact.</p>
+            </div>
+            <button class="view-toggle view-more">View more</button>
+            <button class="view-toggle view-less">View less</button>
+          </td>
+          <td>
+            <div class="source-list">
+              <a class="source-chip" href="#transcript-1814" title="Opens Call Summary at 18:14">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="source-name">Call transcript</span>
+                <span class="source-meta">18:14</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#subs-ledger" title="Opens Subcontractor ledger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="source-name">Subs ledger</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#ncci-2d" title="Opens NCCI Basic Manual Rule 2-D">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="source-name">NCCI Basic Rule 2-D</span>
+                <span class="source-arrow">↗</span>
+              </a>
+            </div>
+          </td>
+          <td>
+            <span class="impact-input-wrap">
+              <input class="impact-input" placeholder="Enter" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept" disabled>Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 3: PMs (collapsed) -->
+        <tr>
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Project managers misclassified as 8810 Clerical</span></td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:76%;"></span></span>
+              76<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td class="found-cell">
+            <div class="found-brief">Project managers currently coded 8810 (clerical only). Call indicates they spend ~60% of time on site overseeing construction. NCCI Scopes 5606 may apply.</div>
+            <div class="found-full">
+              <p>Project managers are currently classified under 8810 Clerical Only, which excludes any field exposure. The insured's operations manager confirmed PMs spend approximately 60% of their time on construction sites overseeing projects and coordinating with subcontractors. NCCI Scopes 5606 covers contractor PMs with field duties.</p>
+              <div class="quote">
+                "They spend about 60% of their time on construction sites, overseeing projects and coordinating with subcontractors. The rest is office work."
+                <span class="quote-attr">Insured · call transcript at 09:48</span>
+              </div>
+              <p class="reclass-note">Mixed-duty rule may apply (8810 only if duties strictly clerical). You determine the final premium impact.</p>
+            </div>
+            <button class="view-toggle view-more">View more</button>
+            <button class="view-toggle view-less">View less</button>
+          </td>
+          <td>
+            <div class="source-list">
+              <a class="source-chip" href="#transcript-948" title="Opens Call Summary at 09:48">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="source-name">Call transcript</span>
+                <span class="source-meta">09:48</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#ncci-5606" title="Opens NCCI Scopes 5606">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="source-name">NCCI Scopes 5606</span>
+                <span class="source-arrow">↗</span>
+              </a>
+            </div>
+          </td>
+          <td>
+            <span class="impact-input-wrap">
+              <input class="impact-input" placeholder="Enter" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept" disabled>Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 4: Accepted -->
+        <tr class="actioned">
+          <td><span class="status-dot accepted"></span></td>
+          <td><span class="suggestion-title">Multi-state payroll segregation verified</span></td>
+          <td><span class="cat alloc">State allocation</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:95%;"></span></span>
+              95<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="found-cell">
+            <div class="found-brief">Payroll correctly segregated by state: CA ($570k), NV ($85k), OR ($65k). Allocations match state-specific class code requirements per NCCI Basic Manual.</div>
+            <div class="found-full">
+              <p>Payroll has been correctly segregated by state: California ($570,000), Nevada ($85,000), Oregon ($65,000). State-by-state allocations match the requirements per NCCI Basic Manual Rule 4-C and applicable state addenda.</p>
+              <p class="reclass-note">No reclassification or premium adjustment needed. Logged for audit trail.</p>
+            </div>
+            <button class="view-toggle view-more">View more</button>
+            <button class="view-toggle view-less">View less</button>
+          </td>
+          <td>
+            <div class="source-list">
+              <a class="source-chip" href="#payroll-state" title="Opens Payroll state breakdown">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                <span class="source-name">Payroll allocation</span>
+                <span class="source-arrow">↗</span>
+              </a>
+              <a class="source-chip" href="#ncci-4c" title="Opens NCCI Basic Rule 4-C">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span class="source-name">NCCI Basic 4-C</span>
+                <span class="source-arrow">↗</span>
+              </a>
+            </div>
+          </td>
+          <td><span class="impact-static zero">$0</span></td>
+          <td class="reviewed-cell">
+            <span class="who">Jane Doe</span>
+            <span class="when">2:08 PM</span>
+          </td>
+          <td>
+            <span class="pill-status accepted">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              Accepted
+            </span>
+          </td>
+        </tr>
+
+        <!-- Row 5: Dismissed -->
+        <tr class="actioned">
+          <td><span class="status-dot dismissed"></span></td>
+          <td><span class="suggestion-title">Recommend mid-term exposure review endorsement</span></td>
+          <td><span class="cat end">Endorsement</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:60%;"></span></span>
+              60<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td class="found-cell">
+            <div class="found-brief">Given high audit volatility and recent expansion into roofing, consider endorsement requiring mid-term payroll review. No direct premium impact.</div>
+          </td>
+          <td>
+            <div class="source-list">
+              <a class="source-chip" href="#prior-audit" title="Opens prior audit history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="source-name">Prior audits</span>
+                <span class="source-arrow">↗</span>
+              </a>
+            </div>
+          </td>
+          <td><span class="impact-static none">—</span></td>
+          <td class="reviewed-cell">
+            <span class="who">Jane Doe</span>
+            <span class="when">2:10 PM</span>
+          </td>
+          <td><span class="pill-status dismissed">Dismissed</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span>Showing 5 of 5 suggestions · 3 pending · 1 accepted · 1 dismissed</span>
+      <span>Last sync 2 min ago</span>
+    </div>
+  </div>
+
+  <div class="design-note">
+    <p><strong>v2 changes from your feedback:</strong></p>
+    <ul>
+      <li><strong>Same row, no sub-row.</strong> Reasoning lives in a dedicated "What the AI found" column. Sources live in a dedicated "Sources" column. Everything stays on one row.</li>
+      <li><strong>Brief by default, view more expands in place.</strong> Default state: 2 lines truncated. Click "View more" and the row gets taller; full description + quote + reclass note appear inline. "View less" collapses back. No sub-row ever.</li>
+      <li><strong>Sources are clickable chips.</strong> Each chip is a real link with hover state (coral) and a tooltip showing the destination. In React they'll deeplink: transcript chips jump to Call Summary at the timestamp, document chips open the document viewer, NCCI chips open the manual reference. For this mockup the hrefs are anchors; hover any chip to see the tooltip.</li>
+      <li><strong>Source chip anatomy:</strong> small file/audio/manual icon, source name, optional timestamp metadata, ↗ arrow on hover. Stacked vertically for multi-source rows.</li>
+    </ul>
+    <p style="margin-top: 10px;"><strong>Still worth your eye:</strong></p>
+    <ul>
+      <li>The expanded row's quote uses a coral left border. Could drop it to gray if you want even more restraint.</li>
+      <li>Sources column at 220px fits 3 chips comfortably. If a suggestion has 5+ sources, last 2 collapse to a "+2 more" link (not shown in this mockup, would need an example).</li>
+      <li>Should the auditor be able to add their own source link (e.g. attach a photo, a note)? Real Excel workflows often have a "+attachments" cell.</li>
+      <li>Should the entire row be clickable (anywhere) to expand, or only the "View more" button? Airtable expands on any cell click into a side panel; we're not doing that here, but the "click anywhere" might feel natural.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  // Single-row expand: clicking View more on row A collapses any other expanded rows
+  document.querySelectorAll('.view-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const row = e.target.closest('tr');
+      const wasExpanded = row.classList.contains('row-expanded');
+      // Collapse all other expanded rows
+      document.querySelectorAll('tr.row-expanded').forEach((r) => {
+        if (r !== row) r.classList.remove('row-expanded');
+      });
+      // Toggle this row
+      if (wasExpanded) {
+        row.classList.remove('row-expanded');
+      } else {
+        row.classList.add('row-expanded');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

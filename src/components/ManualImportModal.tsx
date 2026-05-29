@@ -41,7 +41,7 @@ export default function ManualImportModal({
             writtenPremium: 48500,
           },
           {
-            name: "Metro Manufacturing Corp",
+            name: "Keystone Concrete & Foundation",
             policyNumber: "WC-789012",
             effectiveFrom: "2024-03-01",
             effectiveTo: "2025-03-01",

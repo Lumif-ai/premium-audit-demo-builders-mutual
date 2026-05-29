@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Clean Auditor Table | Builders Mutual Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;510;590;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Coral is the ONE accent. Everything else is grayscale. */
+    --primary: #E94F37;
+    --primary-soft: rgba(233,79,55,0.08);
+
+    /* Neutrals (Lumif tokens + Linear restraint) */
+    --bg-page: #FAFAFA;
+    --bg-surface: #FFFFFF;
+    --bg-row-hover: #FAFAFA;
+    --bg-row-expanded: #FAFAFA;
+    --bg-toolbar: #FFFFFF;
+
+    --text-primary: #121212;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --text-label: #9CA3AF;
+    --text-disabled: #D1D5DB;
+
+    --border: #EAECEF;
+    --border-subtle: #F0F1F3;
+    --border-strong: #D1D5DB;
+
+    /* Status badges (very muted pastel, Hebbia-style) */
+    --pill-purple-bg: #F4F0FA;
+    --pill-purple-text: #6D28D9;
+    --pill-orange-bg: #FDF2E5;
+    --pill-orange-text: #B45309;
+    --pill-green-bg: #ECFDF5;
+    --pill-green-text: #047857;
+    --pill-blue-bg: #EFF6FF;
+    --pill-blue-text: #1D4ED8;
+    --pill-amber-bg: #FFFBEB;
+    --pill-amber-text: #92400E;
+    --pill-gray-bg: #F3F4F6;
+    --pill-gray-text: #4B5563;
+
+    /* Status dots (no background, just dots) */
+    --dot-pending: #D1D5DB;
+    --dot-accepted: #10B981;
+    --dot-dismissed: #9CA3AF;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv01', 'ss03';
+    background: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+  }
+  .page-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .container {
+    padding: 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  /* ==== TABS (mirrors lumif outreach tabs from screenshot) ==== */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 510;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab .tab-count {
+    background: var(--pill-gray-bg);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .tab.active .tab-count {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* ==== TOOLBAR ==== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 14px 0;
+    flex-wrap: wrap;
+  }
+  .toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 510;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .toolbar-btn:hover { background: var(--bg-row-hover); }
+  .toolbar-btn svg { width: 13px; height: 13px; opacity: 0.6; }
+  .toolbar-text {
+    color: var(--text-label);
+    font-size: 12px;
+  }
+  .toolbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ==== TABLE ==== */
+  .table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table.aud {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.aud thead th {
+    background: var(--bg-surface);
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 510;
+    color: var(--text-label);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+  table.aud thead th .head-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text-label);
+  }
+  table.aud thead th .head-inner:hover { color: var(--text-secondary); }
+  table.aud thead th svg.col-icon {
+    width: 11px;
+    height: 11px;
+    opacity: 0.5;
+  }
+  table.aud thead th .sort-icons {
+    display: inline-flex;
+    flex-direction: column;
+    margin-left: 2px;
+    line-height: 0.6;
+    color: var(--text-disabled);
+    font-size: 8px;
+  }
+  table.aud thead th.sorted .sort-icons { color: var(--primary); }
+  table.aud tbody td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+    color: var(--text-primary);
+  }
+  table.aud tbody tr:hover { background: var(--bg-row-hover); }
+  table.aud tbody tr.row-expanded { background: var(--bg-row-expanded); }
+  table.aud tbody tr.actioned td { color: var(--text-muted); }
+  table.aud tbody tr.detail-row td {
+    background: var(--bg-page);
+    padding: 4px 0 0 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  table.aud tbody tr.detail-row .detail-inner {
+    padding: 16px 24px 18px 60px;
+    border-left: 2px solid var(--primary);
+    margin: 0 12px;
+  }
+
+  /* ==== TABLE CELL PRIMITIVES ==== */
+  .row-handle {
+    color: var(--text-disabled);
+    cursor: grab;
+    font-size: 13px;
+    user-select: none;
+  }
+  .row-num {
+    color: var(--text-label);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 28px;
+  }
+  .row-expand-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    color: var(--text-label);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  .row-expanded .row-expand-btn { transform: rotate(90deg); color: var(--text-primary); }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-dot.pending { background: var(--dot-pending); }
+  .status-dot.accepted { background: var(--dot-accepted); }
+  .status-dot.dismissed { background: var(--dot-dismissed); }
+
+  .suggestion-title {
+    font-weight: 510;
+    color: var(--text-primary);
+  }
+
+  /* Category pill (Hebbia pastel, very soft) */
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+  .cat.miscls { background: var(--pill-purple-bg); color: var(--pill-purple-text); }
+  .cat.exp { background: var(--pill-orange-bg); color: var(--pill-orange-text); }
+  .cat.alloc { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .cat.end { background: var(--pill-blue-bg); color: var(--pill-blue-text); }
+  .cat.wrap { background: var(--pill-green-bg); color: var(--pill-green-text); }
+
+  /* Confidence: subtle text only, no chip background (Linear/Hebbia restraint) */
+  .conf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .conf .bar {
+    width: 28px;
+    height: 4px;
+    background: var(--pill-gray-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .conf .bar-fill {
+    height: 100%;
+    background: var(--text-muted);
+    border-radius: 2px;
+  }
+  .conf.high .bar-fill { background: #10B981; }
+  .conf.med  .bar-fill { background: #F59E0B; }
+  .conf.low  .bar-fill { background: #D1D5DB; }
+  .conf-label {
+    color: var(--text-label);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  /* Inline editable impact cell */
+  .impact-cell {
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-input {
+    width: 100px;
+    padding: 4px 8px 4px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    text-align: right;
+    transition: all 0.1s;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+  .impact-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+  }
+  .impact-input-wrap::before {
+    content: '$';
+    position: absolute;
+    left: 8px;
+    color: var(--text-label);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .impact-input:hover {
+    background: var(--bg-page);
+    border-color: var(--border);
+  }
+  .impact-input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .impact-input::placeholder { color: var(--text-label); font-weight: 400; }
+  .impact-input.has-value { font-weight: 510; }
+
+  .impact-static {
+    font-weight: 510;
+    color: var(--text-primary);
+    padding-left: 6px;
+  }
+  .impact-static.zero { color: var(--text-muted); font-weight: 400; }
+  .impact-static.none { color: var(--text-label); font-weight: 400; }
+
+  .reviewed-cell {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .reviewed-cell .who {
+    color: var(--text-primary);
+    font-weight: 510;
+  }
+  .reviewed-cell .when { color: var(--text-label); }
+  .reviewed-cell.empty { color: var(--text-disabled); }
+
+  /* Action buttons: text-link style (Lumif outreach pattern) */
+  .actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .action-link {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 510;
+    cursor: pointer;
+    padding: 4px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .action-accept { color: var(--primary); }
+  .action-accept:hover { text-decoration: underline; }
+  .action-accept:disabled { color: var(--text-disabled); cursor: not-allowed; }
+  .action-accept:disabled:hover { text-decoration: none; }
+  .action-dismiss { color: var(--text-muted); }
+  .action-dismiss:hover { color: var(--text-primary); }
+
+  .pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .pill-status.accepted { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .pill-status.dismissed { background: var(--pill-gray-bg); color: var(--pill-gray-text); }
+
+  /* ==== EXPANDED ROW DETAIL ==== */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 32px;
+  }
+  .detail-block h5 {
+    margin: 0 0 6px 0;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-label);
+    font-weight: 590;
+  }
+  .detail-block p {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+  .quote {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--primary);
+    padding: 10px 14px;
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-radius: 0 4px 4px 0;
+  }
+  .quote-attr {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary);
+    font-weight: 510;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .source-link:hover { text-decoration: underline; }
+  .source-list .source-link { display: flex; margin-bottom: 4px; }
+
+  /* ==== FOOTER NOTE ==== */
+  .table-footer {
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-label);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .design-note {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .design-note strong { color: var(--text-primary); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Auditor Workbench — AI Review</h1>
+  <p>WC-2025-AC-1042 · Acme Construction, Inc. · Q1-Q4 2025 audit window</p>
+</div>
+
+<div class="container">
+
+  <!-- Tabs (Lumif outreach pattern) -->
+  <div class="tabs">
+    <div class="tab active">
+      AI Review
+      <span class="tab-count">3</span>
+    </div>
+    <div class="tab">Call Summary</div>
+    <div class="tab">Documents</div>
+    <div class="tab">Payroll</div>
+    <div class="tab">Subcontractors</div>
+    <div class="tab">State Exposures</div>
+    <div class="tab">Claims</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="toolbar-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add filter
+    </button>
+    <span class="toolbar-text">No active filters yet</span>
+    <div class="toolbar-right">
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+        Sort
+      </button>
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table class="aud">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th class="sorted">
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/></svg>
+              Suggestion
+              <span class="sort-icons"><span>▲</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10H7z"/></svg>
+              Category
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l3-9 3 9 3-6 3 6 3-3 3 3"/></svg>
+              Confidence
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Premium impact
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th>
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Reviewed
+              <span class="sort-icons"><span>△</span><span>▽</span></span>
+            </span>
+          </th>
+          <th style="width:160px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Row 1: expanded, steel erector -->
+        <tr class="row-expanded">
+          <td><span class="status-dot pending"></span></td>
+          <td>
+            <button class="row-expand-btn" aria-label="Collapse">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="suggestion-title">Steel erector coded as 5403 Carpentry</span>
+          </td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:92%;"></span></span>
+              92<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="impact-cell">
+            <span class="impact-input-wrap">
+              <input class="impact-input has-value" value="11,800" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept">Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+        <tr class="detail-row">
+          <td colspan="7">
+            <div class="detail-inner">
+              <div class="detail-grid">
+                <div class="detail-block">
+                  <h5>What the AI found</h5>
+                  <p>Insured mentioned an iron crew of three performing structural steel erection on the call. Current payroll groups these workers under 5403 Carpentry. NCCI Scopes maps structural steel erection to 5040 Iron Erection.</p>
+                  <div class="quote">"Yeah we had an iron crew of three out there doing the structural steel. They were on the project for about six weeks."
+                    <br /><span class="quote-attr">Insured · call transcript 14:32</span></div>
+                  <p style="font-size:12px; color:var(--text-muted); margin: 0;">Estimated payroll reclass: $87,400 from 5403 to 5040. You determine final premium impact.</p>
+                </div>
+                <div class="detail-block">
+                  <h5>Sources</h5>
+                  <div class="source-list">
+                    <a class="source-link">Call transcript (Apr 8, 2026)</a>
+                    <a class="source-link">Payroll Q3 2025</a>
+                    <a class="source-link">NCCI Scopes Manual 5040</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 2: uninsured subs (collapsed) -->
+        <tr>
+          <td><span class="status-dot pending"></span></td>
+          <td>
+            <button class="row-expand-btn" aria-label="Expand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="suggestion-title">Uninsured roofing subcontractors</span>
+          </td>
+          <td><span class="cat exp">Missing exposure</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:88%;"></span></span>
+              88<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="impact-cell">
+            <span class="impact-input-wrap">
+              <input class="impact-input" placeholder="Enter" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept" disabled>Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 3: PMs (collapsed) -->
+        <tr>
+          <td><span class="status-dot pending"></span></td>
+          <td>
+            <button class="row-expand-btn" aria-label="Expand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="suggestion-title">Project managers misclassified as 8810 Clerical</span>
+          </td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:76%;"></span></span>
+              76<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td class="impact-cell">
+            <span class="impact-input-wrap">
+              <input class="impact-input" placeholder="Enter" />
+            </span>
+          </td>
+          <td class="reviewed-cell empty">—</td>
+          <td>
+            <div class="actions">
+              <button class="action-link action-accept" disabled>Accept</button>
+              <button class="action-link action-dismiss">Dismiss</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 4: accepted -->
+        <tr class="actioned">
+          <td><span class="status-dot accepted"></span></td>
+          <td>
+            <button class="row-expand-btn" aria-label="Expand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="suggestion-title">Multi-state payroll segregation verified</span>
+          </td>
+          <td><span class="cat alloc">State allocation</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:95%;"></span></span>
+              95<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td class="impact-cell">
+            <span class="impact-static zero">$0</span>
+          </td>
+          <td class="reviewed-cell">
+            <span class="who">Jane Doe</span> <span class="when">· 2:08 PM</span>
+          </td>
+          <td>
+            <span class="pill-status accepted">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              Accepted
+            </span>
+          </td>
+        </tr>
+
+        <!-- Row 5: dismissed -->
+        <tr class="actioned">
+          <td><span class="status-dot dismissed"></span></td>
+          <td>
+            <button class="row-expand-btn" aria-label="Expand">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="suggestion-title">Recommend mid-term exposure review endorsement</span>
+          </td>
+          <td><span class="cat end">Endorsement</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:60%;"></span></span>
+              60<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td class="impact-cell"><span class="impact-static none">—</span></td>
+          <td class="reviewed-cell">
+            <span class="who">Jane Doe</span> <span class="when">· 2:10 PM</span>
+          </td>
+          <td>
+            <span class="pill-status dismissed">Dismissed</span>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span>Showing 5 of 5 suggestions · 3 pending · 1 accepted · 1 dismissed</span>
+      <span>Last sync: 2 min ago</span>
+    </div>
+  </div>
+
+  <!-- Design notes -->
+  <div class="design-note" style="margin-top: 28px;">
+    <p><strong>Design discipline applied:</strong></p>
+    <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.8;">
+      <li><strong>One accent color (coral)</strong> for primary actions only. Sort-active state, Accept button, source links. Nothing else uses coral.</li>
+      <li><strong>Status as 7px dot</strong>, not a colored pill. Pending = light gray, Accepted = green, Dismissed = darker gray. No accept/dismiss noise on pending rows.</li>
+      <li><strong>Confidence as a 4px progress bar + tabular number</strong>. Color of bar fill encodes high/med/low subtly (green/amber/gray). No big chip background fighting for attention.</li>
+      <li><strong>Category as tiny pastel pill</strong> (Hebbia style). All pills use the same 4px radius and very-light backgrounds. No bold colors.</li>
+      <li><strong>Actions as text links</strong>, not buttons. Accept (coral text), Dismiss (muted gray text). Disabled state = light gray, no cursor.</li>
+      <li><strong>Impact cell looks plain until you hover</strong> (gentle gray bg + border). Focus state pops with coral border + soft ring. Excel-feel.</li>
+      <li><strong>Expanded detail uses one coral left border</strong> as the only chromatic accent. Sources are text links, not button-styled.</li>
+      <li><strong>Tabs match Lumif outreach pattern</strong> from your screenshot: active tab = coral underline + coral count chip.</li>
+      <li><strong>Column headers</strong> have subtle icon + label + sort arrows, hover changes color, sorted state shows coral arrows. Mirrors Lumif outreach table.</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>

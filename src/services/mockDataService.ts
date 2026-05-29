@@ -1,5 +1,6 @@
 import {
   Audit,
+  AuditStatus,
   Policy,
   Document,
   AISuggestion,
@@ -19,6 +20,8 @@ import {
   claims,
   getPasSyncStatus as getPasSyncStatusFromMock,
 } from "../mockData";
+import { acmeDisbursement } from "../data/acmeDisbursement";
+import { calculatePremiumImpact, extractPrimaryClassCode } from "../data/ncciRates";
 
 export function getAuditById(id: string): Audit | undefined {
   return audits.find((audit) => audit.id === id);
@@ -126,6 +129,504 @@ export function calculateAuditDueDate(policy: Policy): string {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Pass P — Disbursement extractor state, lifted to module level so it survives
+// navigation between Workbench and AuditOverview. Reset only on page reload.
+// ---------------------------------------------------------------------------
+
+export type DisbursementExtractorState = "empty" | "loading" | "loaded";
+
+const _extractorStates = new Map<string, DisbursementExtractorState>();
+
+export function getDisbursementExtractorState(auditId: string): DisbursementExtractorState {
+  return _extractorStates.get(auditId) ?? "empty";
+}
+
+export function setDisbursementExtractorState(
+  auditId: string,
+  state: DisbursementExtractorState,
+): void {
+  _extractorStates.set(auditId, state);
+}
+
+// Pass P — Field notes upload state (parallel to disbursement extractor state).
+// Lifted to module-level so the AI Review gating + Documents tab card stay in
+// sync across navigation.
+const _fieldNotesUploaded = new Map<string, boolean>();
+
+export function isFieldNotesUploaded(auditId: string): boolean {
+  return _fieldNotesUploaded.get(auditId) ?? false;
+}
+
+export function setFieldNotesUploaded(auditId: string, uploaded: boolean): void {
+  _fieldNotesUploaded.set(auditId, uploaded);
+}
+
+// Pass U — auditor-driven audit-type override. The original type is captured
+// by the policy fixture; the auditor (or audit director) can re-classify
+// here. Persists across navigation because we mutate the fixture in place.
+export function setAuditType(auditId: string, type: AuditType): void {
+  const target = audits.find((a) => a.id === auditId);
+  if (!target) return;
+  target.type = type;
+}
+
+// ---------------------------------------------------------------------------
+// Pass W — Pre-audit type recommendation + auditor preselect.
+//
+// Pre-audit pipeline entries (policies with no Audit object yet) need a
+// recommended type so the auditor sees the same AI guidance as for audits
+// that already exist. We derive it from policy facts (premium, classCodes,
+// industry) and offer a preselect Map so the choice survives until the
+// audit is actually created on send.
+// ---------------------------------------------------------------------------
+
+const _preAuditTypeOverrides = new Map<string, AuditType>();
+
+export interface PolicyTypeRecommendation {
+  recommendedType: AuditType;
+  reasoning: string;
+  confidence: number;
+}
+
+export function recommendTypeForPolicy(policy: Policy): PolicyTypeRecommendation {
+  const primaryClass = policy.classCodes[0] ?? "";
+  const industryLower = policy.industry.toLowerCase();
+
+  // Roofing or structural-erection accounts → field audit. Heights / crew
+  // headcount need on-site verification.
+  if (
+    primaryClass === "5551" ||
+    primaryClass === "5538" ||
+    industryLower.includes("roofing")
+  ) {
+    return {
+      recommendedType: "FIELD",
+      reasoning: `${policy.industry} account on class ${primaryClass} — crew works at height; on-site headcount verification is more reliable than a phone call.`,
+      confidence: 88,
+    };
+  }
+
+  // Small clean accounts → self-service. Thresholds calibrated for the demo
+  // fixtures.
+  if (policy.writtenPremium < 60000 && (policy.additionalStates?.length ?? 0) === 0) {
+    return {
+      recommendedType: "SELF_SERVICE",
+      reasoning: `$${(policy.writtenPremium / 1000).toFixed(0)}K premium, single-state ${policy.primaryState} ${industryLower} account — self-service is the default for low-touch accounts.`,
+      confidence: 80,
+    };
+  }
+
+  // Everything else → virtual.
+  const stateNote =
+    policy.additionalStates && policy.additionalStates.length > 0
+      ? `Multi-state exposure (${policy.primaryState} + ${policy.additionalStates.join(" + ")})`
+      : `${policy.primaryState} ${industryLower} account`;
+  return {
+    recommendedType: "VIRTUAL",
+    reasoning: `${stateNote} with $${(policy.writtenPremium / 1000).toFixed(0)}K premium — virtual call resolves class-code splits without an on-site visit.`,
+    confidence: 70,
+  };
+}
+
+export function getPreAuditTypeOverride(policyId: string): AuditType | undefined {
+  return _preAuditTypeOverrides.get(policyId);
+}
+
+export function setPreAuditTypeOverride(policyId: string, type: AuditType): void {
+  _preAuditTypeOverrides.set(policyId, type);
+}
+
+// ---------------------------------------------------------------------------
+// Pass Z — Final audit report state.
+//
+// Per-audit auditor notes (editable) and "issued" flag (locks edits and
+// advances the audit to COMPLETED). Mirrors the disbursement-extractor /
+// field-notes pattern: module-level Map so navigation doesn't reset.
+// ---------------------------------------------------------------------------
+
+const _reportNotes = new Map<string, string>();
+const _reportIssuedAt = new Map<string, string>(); // ISO timestamp when issued
+
+export function getReportNotes(auditId: string): string {
+  return _reportNotes.get(auditId) ?? "";
+}
+
+export function setReportNotes(auditId: string, notes: string): void {
+  _reportNotes.set(auditId, notes);
+}
+
+export function getReportIssuedAt(auditId: string): string | undefined {
+  return _reportIssuedAt.get(auditId);
+}
+
+export function isReportIssued(auditId: string): boolean {
+  return _reportIssuedAt.has(auditId);
+}
+
+// Pass AE — frozen copy of the findings/decisions at the moment of issue, so a
+// locked report does not silently change if decisions are edited afterward.
+const _reportFindingsSnapshot = new Map<string, FindingWithDecision[]>();
+
+export function issueReport(auditId: string): void {
+  if (_reportIssuedAt.has(auditId)) return; // idempotent — don't re-stamp
+  _reportIssuedAt.set(auditId, new Date().toISOString());
+  // Freeze the findings as determined at issue time (see getReportFindings).
+  _reportFindingsSnapshot.set(auditId, getFindingsWithDecisions(auditId));
+  const audit = audits.find((a) => a.id === auditId);
+  if (audit && audit.status !== "COMPLETED") {
+    audit.status = "COMPLETED";
+  }
+}
+
+export function revokeReportIssue(auditId: string): void {
+  _reportIssuedAt.delete(auditId);
+  _reportFindingsSnapshot.delete(auditId);
+  // We don't auto-revert audit.status — auditor can change it via setAuditStatus
+  // if they want. Safer than guessing the prior state.
+}
+
+/**
+ * Findings for the report. Once issued, returns the frozen snapshot so the
+ * final statement is stable even if the auditor changes decisions later;
+ * otherwise returns the live decisions.
+ */
+export function getReportFindings(auditId: string): FindingWithDecision[] {
+  return _reportFindingsSnapshot.get(auditId) ?? getFindingsWithDecisions(auditId);
+}
+
+// ---------------------------------------------------------------------------
+// Pass AA — Auditor overrides on the report. Pre-issue, every value below
+// is editable; at issue, the report locks and these overrides are frozen
+// into the printed/exported copy. Mirrors the report-notes / issued-at
+// pattern: module-level Maps keyed by auditId so navigation preserves state.
+// ---------------------------------------------------------------------------
+
+const _reportPersonInterviewed = new Map<string, string>();
+const _reportOpsDescription = new Map<string, string>();
+// Per-class-payroll override, keyed by `${auditId}:${stateExposureIdx}` to
+// flatten the nested map.
+const _reportPayrollOverrides = new Map<string, number>();
+// Per-sub Rule % override, keyed by `${auditId}:${disbursementRowId}`.
+const _reportSubRuleOverrides = new Map<string, number>();
+const _reportCompletionDate = new Map<string, string>(); // ISO date string
+const _reportAuditorName = new Map<string, string>();
+
+export function getReportPersonInterviewed(auditId: string): string | undefined {
+  return _reportPersonInterviewed.get(auditId);
+}
+export function setReportPersonInterviewed(auditId: string, value: string): void {
+  _reportPersonInterviewed.set(auditId, value);
+}
+
+export function getReportOpsDescription(auditId: string): string | undefined {
+  return _reportOpsDescription.get(auditId);
+}
+export function setReportOpsDescription(auditId: string, value: string): void {
+  _reportOpsDescription.set(auditId, value);
+}
+
+export function getReportPayrollOverride(auditId: string, idx: number): number | undefined {
+  return _reportPayrollOverrides.get(`${auditId}:${idx}`);
+}
+export function setReportPayrollOverride(auditId: string, idx: number, value: number): void {
+  _reportPayrollOverrides.set(`${auditId}:${idx}`, value);
+}
+
+export function getReportSubRuleOverride(auditId: string, rowId: string): number | undefined {
+  return _reportSubRuleOverrides.get(`${auditId}:${rowId}`);
+}
+export function setReportSubRuleOverride(auditId: string, rowId: string, pct: number): void {
+  _reportSubRuleOverrides.set(`${auditId}:${rowId}`, pct);
+}
+
+export function getReportCompletionDate(auditId: string): string | undefined {
+  return _reportCompletionDate.get(auditId);
+}
+export function setReportCompletionDate(auditId: string, iso: string): void {
+  _reportCompletionDate.set(auditId, iso);
+}
+
+export function getReportAuditorName(auditId: string): string | undefined {
+  return _reportAuditorName.get(auditId);
+}
+export function setReportAuditorName(auditId: string, name: string): void {
+  _reportAuditorName.set(auditId, name);
+}
+
+// Pass AB — generic per-report field override. One Map serves every
+// remaining editable text/number field on the report (cover details,
+// insured info, table cells, boilerplate), keyed by `${auditId}:${fieldKey}`.
+// Values are stored as strings; numeric fields parse on read in the view.
+const _reportFieldOverrides = new Map<string, string>();
+
+export function getReportField(auditId: string, fieldKey: string): string | undefined {
+  return _reportFieldOverrides.get(`${auditId}:${fieldKey}`);
+}
+export function setReportField(auditId: string, fieldKey: string, value: string): void {
+  _reportFieldOverrides.set(`${auditId}:${fieldKey}`, value);
+}
+
+// Wedge helper — shared between Workbench and AuditOverview so the "AI
+// identified premium" number stays in sync across surfaces. Reflects only the
+// AI ceiling (no auditor decisions); pre-extraction the sub contribution is 0.
+export interface AuditIdentifiedSummary {
+  total: number;
+  count: number;
+  aiReviewTotal: number;
+  aiReviewCount: number;
+  subTotal: number;
+  subCount: number;
+}
+
+/**
+ * Single "identified" gate (Pass AC, finding #3) — the one place that decides
+ * which AI suggestions count toward identified premium for an audit:
+ *   - NOT_STARTED audits surface nothing (records haven't arrived yet)
+ *   - FIELD audits gate on field-notes upload (Pass E / P)
+ * Both the read-only surfaces (computeIdentifiedForAudit, Executive Report) and
+ * the Workbench live wedge route through this, so the baseline can't diverge.
+ */
+export function getGatedSuggestions(auditId: string): AISuggestion[] {
+  const audit = audits.find((a) => a.id === auditId);
+  if (!audit) return [];
+  if (audit.status === "NOT_STARTED") return [];
+  if (audit.type === "FIELD" && !isFieldNotesUploaded(auditId)) return [];
+  return aiSuggestions.filter((s) => s.auditId === auditId);
+}
+
+/** Single identified-impact formula: prefer suggestedImpact, fall back to impactDelta. */
+export function sumIdentifiedImpact(suggestions: AISuggestion[]): number {
+  return suggestions.reduce((sum, s) => sum + (s.suggestedImpact ?? s.impactDelta ?? 0), 0);
+}
+
+// ---------------------------------------------------------------------------
+// Pass AD — Auditor decisions on AI findings.
+//
+// The Workbench previously held accept/dismiss state in local React state, so
+// it never reached the final report (a separate route). These module-level
+// records persist a decision per suggestion so the report can itemize confirmed
+// findings and bill only what the auditor confirmed. Keyed by suggestion id
+// (globally unique across audits).
+// ---------------------------------------------------------------------------
+
+export interface SuggestionDecision {
+  status: "accepted" | "dismissed";
+  enteredImpact?: number; // auditor-entered premium; overrides suggestedImpact when > 0
+  editedTitle?: string;
+  reviewedAt?: string;
+}
+
+const _suggestionDecisions = new Map<string, SuggestionDecision>();
+
+export function getSuggestionDecision(suggestionId: string): SuggestionDecision | undefined {
+  return _suggestionDecisions.get(suggestionId);
+}
+
+export function setSuggestionDecision(suggestionId: string, decision: SuggestionDecision): void {
+  _suggestionDecisions.set(suggestionId, decision);
+}
+
+export function clearSuggestionDecision(suggestionId: string): void {
+  _suggestionDecisions.delete(suggestionId);
+}
+
+/** A gated finding joined with its auditor decision + the premium actually applied. */
+export interface FindingWithDecision {
+  suggestion: AISuggestion;
+  status: "accepted" | "dismissed" | "pending";
+  aiEstimate: number; // suggestedImpact ?? impactDelta
+  applied: number; // premium applied to the audit (confirmed only)
+  title: string; // auditor-edited title when present
+}
+
+export function getFindingsWithDecisions(auditId: string): FindingWithDecision[] {
+  return getGatedSuggestions(auditId).map((suggestion) => {
+    const decision = _suggestionDecisions.get(suggestion.id);
+    const status = decision?.status ?? "pending";
+    const aiEstimate = suggestion.suggestedImpact ?? suggestion.impactDelta ?? 0;
+    const applied =
+      status === "accepted"
+        ? decision?.enteredImpact && decision.enteredImpact > 0
+          ? decision.enteredImpact
+          : aiEstimate
+        : 0;
+    return {
+      suggestion,
+      status,
+      aiEstimate,
+      applied,
+      title: decision?.editedTitle || suggestion.title,
+    };
+  });
+}
+
+export function computeIdentifiedForAudit(auditId: string): AuditIdentifiedSummary {
+  const suggestions = getGatedSuggestions(auditId);
+  const aiReviewTotal = sumIdentifiedImpact(suggestions);
+  const aiReviewCount = suggestions.length;
+
+  // Sub findings only after Acme's disbursement report has been extracted.
+  let subTotal = 0;
+  let subCount = 0;
+  if (auditId === "audit-1" && getDisbursementExtractorState(auditId) === "loaded") {
+    const pendingRows = acmeDisbursement.buckets.needsReview.rows.filter(
+      (r) => r.coiOnFile !== true,
+    );
+    subTotal = pendingRows.reduce(
+      (s, r) =>
+        s + calculatePremiumImpact(r.totalPaid, extractPrimaryClassCode(r.suggestedClassCode)),
+      0,
+    );
+    subCount = pendingRows.length;
+  }
+
+  return {
+    total: aiReviewTotal + subTotal,
+    count: aiReviewCount + subCount,
+    aiReviewTotal,
+    aiReviewCount,
+    subTotal,
+    subCount,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pass K — Audit kickoff (notification) pipeline
+//
+// Unifies two sources into one "Upcoming audits" feed:
+//   1. NOT_STARTED audits that already exist in the fixture (e.g. BrightBuild)
+//   2. Policies due for audit within ~60 days that have no audit record yet
+//
+// Bulk-send creates audits for source-2 entries and flips status on source-1
+// entries, marking a kickoff notification on each.
+// ---------------------------------------------------------------------------
+
+export interface KickoffPipelineEntry {
+  id: string;                  // stable key (policy id)
+  policy: Policy;
+  audit?: Audit;               // present for source-1 (existing NOT_STARTED audits)
+  dueDate: string;             // ISO
+  contactName: string;         // derived recipient name
+  contactEmail: string;        // derived recipient email
+  notificationSent?: { sentAt: string; channels: string[] };
+}
+
+const _kickoffNotifications = new Map<string, { sentAt: string; channels: string[] }>();
+
+// Derive a plausible recipient email for the demo. Keeps the bulk modal
+// concrete without requiring a contacts fixture.
+function deriveContactEmailAndName(policy: Policy): { name: string; email: string } {
+  const cleanName = policy.name
+    .replace(/,? (Inc|LLC|LLP|Co|Corp|Group|Company)\.?$/i, "")
+    .trim();
+  const slug = cleanName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "")
+    .slice(0, 18);
+  const titles = ["Owner", "Office Manager", "Controller", "Operations Lead", "Bookkeeper"];
+  // Stable pseudo-random pick based on policy id so each insured has a consistent contact.
+  const titleIdx =
+    Array.from(policy.id).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % titles.length;
+  return {
+    name: `${cleanName} (${titles[titleIdx]})`,
+    email: `accounting@${slug || "insured"}.com`,
+  };
+}
+
+export function getKickoffPipeline(): KickoffPipelineEntry[] {
+  const entries: KickoffPipelineEntry[] = [];
+
+  audits
+    .filter((a) => a.status === "NOT_STARTED")
+    .forEach((audit) => {
+      const policy = getPolicyById(audit.policyId);
+      if (!policy) return;
+      const { name, email } = deriveContactEmailAndName(policy);
+      entries.push({
+        id: policy.id,
+        policy,
+        audit,
+        dueDate: audit.dueDate,
+        contactName: name,
+        contactEmail: email,
+        notificationSent: _kickoffNotifications.get(audit.id),
+      });
+    });
+
+  getUpcomingAuditPolicies().forEach((policy) => {
+    const { name, email } = deriveContactEmailAndName(policy);
+    entries.push({
+      id: policy.id,
+      policy,
+      dueDate: calculateAuditDueDate(policy),
+      contactName: name,
+      contactEmail: email,
+    });
+  });
+
+  entries.sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+  return entries;
+}
+
+export function getKickoffNotification(auditId: string): { sentAt: string; channels: string[] } | undefined {
+  return _kickoffNotifications.get(auditId);
+}
+
+// Stamp the "Outreach sent" timeline step DONE. The audit's overall status
+// stays NOT_STARTED — sending the notification letter does NOT mean the audit
+// is in progress (the insured still has to provide records). The transition
+// to IN_PROGRESS happens later when records start flowing in.
+function stampOutreachSent(auditId: string): void {
+  const audit = audits.find((a) => a.id === auditId);
+  if (!audit) return;
+  // Match the outreach step by icon since fixtures use different labels
+  // ("Outreach pending" vs "Outreach sent to insured").
+  const outreachStep = audit.steps.find((s) => s.icon === "email");
+  if (outreachStep && outreachStep.status === "PENDING") {
+    outreachStep.status = "DONE";
+    outreachStep.label = "Outreach sent to insured";
+    outreachStep.timestamp = new Date().toISOString();
+  }
+}
+
+export function markKickoffSent(auditId: string, channels: string[]): void {
+  _kickoffNotifications.set(auditId, { sentAt: new Date().toISOString(), channels });
+  stampOutreachSent(auditId);
+}
+
+// Used in the unlikely demo flow where the auditor manually advances an audit
+// to IN_PROGRESS (e.g., after recording records). Reserved for future passes.
+export function setAuditStatus(auditId: string, status: AuditStatus): void {
+  const audit = audits.find((a) => a.id === auditId);
+  if (audit) audit.status = status;
+}
+
+// Bulk-send entry point: returns the resolved audit ID per entry (creating
+// audits for pre-audit policies as needed).
+export function sendKickoffForEntries(
+  entries: KickoffPipelineEntry[],
+  channels: string[],
+): Array<{ policyId: string; auditId: string }> {
+  return entries.map((entry) => {
+    let auditId: string;
+    if (entry.audit) {
+      auditId = entry.audit.id;
+    } else {
+      // Pass W — honor the auditor's pre-audit type pick if set; otherwise
+      // fall back to the policy-level recommendation rather than a blind
+      // VIRTUAL default.
+      const preselected =
+        _preAuditTypeOverrides.get(entry.policy.id) ??
+        recommendTypeForPolicy(entry.policy).recommendedType;
+      const newAudit = createAudit(entry.policy.id, preselected);
+      auditId = newAudit.id;
+    }
+    markKickoffSent(auditId, channels);
+    return { policyId: entry.policy.id, auditId };
+  });
+}
+
 /**
  * Setup PAS integration (mock function for demo)
  */
@@ -159,26 +660,26 @@ export function importPoliciesFromPas(): Policy[] {
     },
     {
       id: `policy-imported-${Date.now()}-2`,
-      name: "Advanced Manufacturing Solutions",
+      name: "Hartwell Mechanical & Plumbing",
       policyNumber: `WC-${Math.floor(Math.random() * 1000000)}`,
       effectiveFrom: new Date(now.getTime() - 120 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       effectiveTo: new Date(now.getTime() + 245 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       writtenPremium: 145000,
-      classCodes: ["3631", "8810"],
+      classCodes: ["5183", "5538"],
       broker: "Premier Risk Partners",
-      industry: "Manufacturing",
+      industry: "Mechanical / Plumbing",
       primaryState: "CA",
     },
     {
       id: `policy-imported-${Date.now()}-3`,
-      name: "Elite Services LLC",
+      name: "Beacon Hill Masonry, LLC",
       policyNumber: `WC-${Math.floor(Math.random() * 1000000)}`,
       effectiveFrom: new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       effectiveTo: new Date(now.getTime() + 275 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       writtenPremium: 62000,
-      classCodes: ["8810"],
+      classCodes: ["5022", "8810"],
       broker: "Main Street Brokers",
-      industry: "Professional Services",
+      industry: "Masonry",
       primaryState: "CA",
     },
   ];
@@ -225,14 +726,14 @@ export function importPoliciesFromFile(_file: File): Policy[] {
     },
     {
       id: `policy-file-${Date.now()}-3`,
-      name: "Metro Manufacturing Corp",
+      name: "Keystone Concrete & Foundation",
       policyNumber: "WC-789012",
       effectiveFrom: new Date(now.getTime() - 340 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       effectiveTo: new Date(now.getTime() + 25 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       writtenPremium: 125000,
-      classCodes: ["3631", "8810"],
+      classCodes: ["5213", "8810"],
       broker: "Smith & Co. Insurance",
-      industry: "Manufacturing",
+      industry: "Concrete Contracting",
       primaryState: "CA",
     },
   ];
@@ -244,7 +745,8 @@ export function importPoliciesFromFile(_file: File): Policy[] {
 
 /**
  * Create a new audit for a policy
- * Initializes timeline with 'Audit triggered' and 'Outreach sent' as DONE, rest as PENDING
+ * Initializes timeline with 'Audit triggered' as DONE; "Outreach sent" stays PENDING
+ * until markKickoffSent stamps it after the actual notification letter goes out.
  */
 export function createAudit(policyId: string, auditType: AuditType = "VIRTUAL"): Audit {
   const policy = getPolicyById(policyId);
@@ -272,8 +774,8 @@ export function createAudit(policyId: string, auditType: AuditType = "VIRTUAL"):
       id: `${auditId}-step-2`,
       label: "Outreach sent to insured",
       icon: "email",
-      timestamp: triggeredAt, // Same timestamp as triggered for demo
-      status: "DONE",
+      timestamp: "",
+      status: "PENDING",
     },
     {
       id: `${auditId}-step-3`,
@@ -316,12 +818,15 @@ export function createAudit(policyId: string, auditType: AuditType = "VIRTUAL"):
   const auditors = ["Jane Doe", "John Smith"];
   const assignedAuditor = auditors[Math.floor(Math.random() * auditors.length)];
 
-  // Create the audit
+  // Create the audit. Status defaults to NOT_STARTED — the audit isn't
+  // actually "in progress" until records arrive from the insured. Sending
+  // the audit notification letter (markKickoffSent) only stamps the timeline
+  // step, not the overall status. See markKickoffSent for the rationale.
   const newAudit: Audit = {
     id: auditId,
     policyId: policyId,
     type: auditType,
-    status: "IN_PROGRESS",
+    status: "NOT_STARTED",
     triggeredAt: triggeredAt,
     dueDate: dueDate,
     assignedAuditor: assignedAuditor,
@@ -661,9 +1166,9 @@ function generateAuditFindings(auditId: string) {
 
   aiSuggestions.push(...newSuggestions);
 
-  // Update audit with findings
+  // Update audit with findings. Premium identified is derived live via
+  // computeIdentifiedForAudit — no fixture field to write.
   audit.misclassifiedWorkers = 4;
-  audit.premiumIncreaseIdentified = newSuggestions.reduce((sum, s) => sum + s.impactDelta, 0);
   audit.subcontractorCoisMissing = 3;
 
   // After 5 seconds, mark "Audit under review" as DONE

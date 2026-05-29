@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Linear-style List + Side Panel | Builders Mutual Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;510;590;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #E94F37;
+    --primary-soft: rgba(233,79,55,0.08);
+
+    --bg-page: #FAFAFA;
+    --bg-surface: #FFFFFF;
+    --bg-row-hover: #FAFAFA;
+    --bg-row-selected: rgba(233,79,55,0.04);
+    --bg-source-chip: #F6F7F9;
+    --bg-input: #FAFAFA;
+
+    --text-primary: #121212;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --text-label: #9CA3AF;
+    --text-disabled: #D1D5DB;
+
+    --border: #EAECEF;
+    --border-subtle: #F0F1F3;
+    --border-strong: #D1D5DB;
+
+    --pill-purple-bg: #F4F0FA;
+    --pill-purple-text: #6D28D9;
+    --pill-orange-bg: #FDF2E5;
+    --pill-orange-text: #B45309;
+    --pill-green-bg: #ECFDF5;
+    --pill-green-text: #047857;
+    --pill-blue-bg: #EFF6FF;
+    --pill-blue-text: #1D4ED8;
+    --pill-gray-bg: #F3F4F6;
+    --pill-gray-text: #4B5563;
+
+    --dot-pending: #D1D5DB;
+    --dot-accepted: #10B981;
+    --dot-dismissed: #9CA3AF;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv01', 'ss03';
+    background: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .page-header {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+  }
+  .page-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .container {
+    padding: 28px 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 510;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab .tab-count {
+    background: var(--pill-gray-bg);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .tab.active .tab-count { background: var(--primary-soft); color: var(--primary); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 14px 0;
+    flex-wrap: wrap;
+  }
+  .toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 510;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .toolbar-btn:hover { background: var(--bg-row-hover); }
+  .toolbar-btn svg { width: 13px; height: 13px; opacity: 0.6; }
+  .toolbar-text { color: var(--text-label); font-size: 12px; }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* ==== DENSE LIST TABLE (Linear style) ==== */
+  .table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table.aud {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.aud thead th {
+    background: var(--bg-surface);
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 510;
+    color: var(--text-label);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+  table.aud thead th .head-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text-label);
+  }
+  table.aud thead th svg.col-icon { width: 11px; height: 11px; opacity: 0.5; }
+  table.aud thead th .sort-icons {
+    display: inline-flex;
+    flex-direction: column;
+    margin-left: 2px;
+    line-height: 0.6;
+    color: var(--text-disabled);
+    font-size: 8px;
+  }
+  table.aud thead th.sorted .sort-icons { color: var(--primary); }
+  table.aud tbody tr {
+    cursor: pointer;
+    transition: background 0.08s;
+  }
+  table.aud tbody tr:hover { background: var(--bg-row-hover); }
+  table.aud tbody tr.selected { background: var(--bg-row-selected); }
+  table.aud tbody tr.selected td:first-child {
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+  table.aud tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+    color: var(--text-primary);
+    height: 44px;
+  }
+  table.aud tbody tr.actioned td { color: var(--text-muted); }
+  table.aud tbody tr.actioned .suggestion-title { color: var(--text-secondary); }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-dot.pending { background: var(--dot-pending); }
+  .status-dot.accepted { background: var(--dot-accepted); }
+  .status-dot.dismissed { background: var(--dot-dismissed); }
+
+  .suggestion-title {
+    font-weight: 510;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .suggestion-meta {
+    color: var(--text-label);
+    font-size: 11.5px;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .suggestion-meta .meta-dot::before { content: '·'; margin: 0 4px; }
+
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+    white-space: nowrap;
+  }
+  .cat.miscls { background: var(--pill-purple-bg); color: var(--pill-purple-text); }
+  .cat.exp { background: var(--pill-orange-bg); color: var(--pill-orange-text); }
+  .cat.alloc { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .cat.end { background: var(--pill-blue-bg); color: var(--pill-blue-text); }
+
+  .conf {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .conf .bar {
+    width: 28px;
+    height: 4px;
+    background: var(--pill-gray-bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .conf .bar-fill { height: 100%; border-radius: 2px; }
+  .conf.high .bar-fill { background: #10B981; }
+  .conf.med  .bar-fill { background: #F59E0B; }
+  .conf.low  .bar-fill { background: #D1D5DB; }
+  .conf-label { color: var(--text-label); font-weight: 400; margin-left: 2px; }
+
+  .impact-static {
+    font-weight: 510;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-static.zero { color: var(--text-muted); font-weight: 400; }
+  .impact-static.none { color: var(--text-label); font-weight: 400; }
+  .impact-static.pending { color: var(--text-label); font-weight: 400; font-style: italic; }
+
+  .reviewed-cell { font-size: 12px; color: var(--text-muted); }
+  .reviewed-cell .who { color: var(--text-primary); font-weight: 510; }
+  .reviewed-cell.empty { color: var(--text-disabled); }
+
+  .pill-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .pill-status.accepted { background: var(--pill-green-bg); color: var(--pill-green-text); }
+  .pill-status.dismissed { background: var(--pill-gray-bg); color: var(--pill-gray-text); }
+  .pill-status.pending { background: var(--pill-gray-bg); color: var(--text-muted); }
+
+  .table-footer {
+    padding: 10px 16px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-label);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ==== SIDE PANEL (Linear style) ==== */
+  .panel-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18,18,18,0.18);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease-out;
+  }
+  .panel-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 520px;
+    max-width: 90vw;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 24px rgba(0,0,0,0.04);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 0.22s ease-out;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel.open { transform: translateX(0); }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .panel-header .status-dot { margin-top: 8px; flex-shrink: 0; }
+  .panel-header .title-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .panel-title {
+    font-size: 16px;
+    font-weight: 590;
+    line-height: 1.35;
+    color: var(--text-primary);
+    margin: 0;
+    cursor: text;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin-left: -4px;
+  }
+  .panel-title:hover { background: var(--bg-row-hover); }
+  .panel-title:focus { outline: none; background: white; box-shadow: 0 0 0 2px var(--primary-soft); }
+  .edit-hint {
+    color: var(--text-label);
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .edit-hint svg { width: 11px; height: 11px; opacity: 0.7; }
+  .panel-close {
+    background: none;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .panel-close:hover { background: var(--bg-row-hover); color: var(--text-primary); }
+
+  .panel-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .panel-section { margin-bottom: 24px; }
+  .panel-section:last-child { margin-bottom: 0; }
+  .panel-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .panel-section h4 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 590;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-label);
+  }
+  .edit-btn {
+    background: none;
+    border: none;
+    color: var(--text-label);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 510;
+  }
+  .edit-btn:hover { background: var(--bg-row-hover); color: var(--primary); }
+  .edit-btn svg { width: 11px; height: 11px; }
+
+  .panel-section p {
+    margin: 0 0 8px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .panel-section .editable-text {
+    cursor: text;
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin: 0 -6px;
+  }
+  .panel-section .editable-text:hover { background: var(--bg-row-hover); }
+  .panel-section .editable-text:focus { outline: none; background: white; box-shadow: 0 0 0 2px var(--primary-soft); }
+
+  .quote {
+    background: var(--bg-page);
+    border-left: 2px solid var(--primary);
+    padding: 10px 14px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-radius: 0 4px 4px 0;
+    line-height: 1.55;
+  }
+  .quote-attr {
+    display: block;
+    color: var(--text-label);
+    font-size: 11px;
+    margin-top: 6px;
+    font-style: normal;
+  }
+  .reclass-note {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 8px 0 0 0;
+    font-style: italic;
+  }
+
+  .source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-source-chip);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: all 0.1s;
+  }
+  .source-chip:hover {
+    background: white;
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .source-chip svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+  .source-chip:hover svg { opacity: 1; }
+  .source-chip .source-meta {
+    color: var(--text-label);
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .source-chip:hover .source-meta { color: var(--primary); opacity: 0.7; }
+  .source-arrow { margin-left: auto; opacity: 0; }
+  .source-chip:hover .source-arrow { opacity: 0.7; }
+
+  /* Auditor notes / comments section */
+  .notes-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .note-item {
+    background: var(--bg-source-chip);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .note-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .note-author {
+    font-weight: 590;
+    font-size: 12px;
+    color: var(--text-primary);
+  }
+  .note-time {
+    font-size: 11px;
+    color: var(--text-label);
+  }
+  .note-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+  }
+  .note-input {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-input);
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .note-input:focus {
+    outline: none;
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .note-input::placeholder { color: var(--text-label); }
+  .note-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+    gap: 8px;
+  }
+  .btn-secondary {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 510;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--bg-row-hover); }
+  .btn-primary-sm {
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 510;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-primary-sm:hover { background: #d34329; }
+  .btn-primary-sm:disabled { background: var(--text-disabled); cursor: not-allowed; }
+
+  /* Sticky panel footer */
+  .panel-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .impact-large-label {
+    font-size: 11px;
+    font-weight: 590;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-label);
+    margin-right: 4px;
+  }
+  .impact-large-wrap {
+    position: relative;
+    flex: 1;
+  }
+  .impact-large-wrap::before {
+    content: '$';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-label);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .impact-large-input {
+    width: 100%;
+    padding: 8px 12px 8px 22px;
+    font-size: 15px;
+    font-weight: 590;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-family: inherit;
+  }
+  .impact-large-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .panel-footer-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-accept-lg {
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 590;
+    padding: 9px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-accept-lg:hover { background: #d34329; }
+  .btn-dismiss-lg {
+    background: white;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 510;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-dismiss-lg:hover { background: var(--bg-row-hover); }
+
+  .design-note {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .design-note strong { color: var(--text-primary); }
+  .design-note ul { margin: 8px 0 0 0; padding-left: 20px; line-height: 1.85; }
+
+  kbd {
+    background: var(--bg-source-chip);
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Auditor Workbench — AI Review</h1>
+  <p>WC-2025-AC-1042 · Acme Construction, Inc. · Q1-Q4 2025 audit window</p>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <div class="tab active">AI Review <span class="tab-count">3</span></div>
+    <div class="tab">Call Summary</div>
+    <div class="tab">Documents</div>
+    <div class="tab">Payroll</div>
+    <div class="tab">Subcontractors</div>
+    <div class="tab">State Exposures</div>
+    <div class="tab">Claims</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="toolbar-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add filter
+    </button>
+    <span class="toolbar-text">No active filters yet</span>
+    <div class="toolbar-right">
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+        Sort
+      </button>
+      <button class="toolbar-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </button>
+    </div>
+  </div>
+
+  <!-- Dense table -->
+  <div class="table-wrap">
+    <table class="aud">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th class="sorted">
+            <span class="head-inner">
+              <svg class="col-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/></svg>
+              Suggestion
+              <span class="sort-icons"><span>▲</span><span>▽</span></span>
+            </span>
+          </th>
+          <th style="width:140px;">Category</th>
+          <th style="width:120px;">Confidence</th>
+          <th style="width:120px;">Premium impact</th>
+          <th style="width:120px;">Reviewed</th>
+          <th style="width:120px;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows are click-to-open-panel -->
+        <tr class="selected" data-suggestion="steel-erector">
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Steel erector coded as 5403 Carpentry</span></td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:92%;"></span></span>
+              92<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td><span class="impact-static pending">$11,800 (entered)</span></td>
+          <td class="reviewed-cell empty">—</td>
+          <td><span class="pill-status pending">Pending</span></td>
+        </tr>
+        <tr data-suggestion="uninsured-subs">
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Uninsured roofing subcontractors</span></td>
+          <td><span class="cat exp">Missing exposure</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:88%;"></span></span>
+              88<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td><span class="impact-static none">—</span></td>
+          <td class="reviewed-cell empty">—</td>
+          <td><span class="pill-status pending">Pending</span></td>
+        </tr>
+        <tr data-suggestion="pm-misclass">
+          <td><span class="status-dot pending"></span></td>
+          <td><span class="suggestion-title">Project managers misclassified as 8810 Clerical</span></td>
+          <td><span class="cat miscls">Misclassification</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:76%;"></span></span>
+              76<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td><span class="impact-static none">—</span></td>
+          <td class="reviewed-cell empty">—</td>
+          <td><span class="pill-status pending">Pending</span></td>
+        </tr>
+        <tr class="actioned" data-suggestion="multi-state">
+          <td><span class="status-dot accepted"></span></td>
+          <td><span class="suggestion-title">Multi-state payroll segregation verified</span></td>
+          <td><span class="cat alloc">State allocation</span></td>
+          <td>
+            <span class="conf high">
+              <span class="bar"><span class="bar-fill" style="width:95%;"></span></span>
+              95<span class="conf-label">% High</span>
+            </span>
+          </td>
+          <td><span class="impact-static zero">$0</span></td>
+          <td class="reviewed-cell"><span class="who">Jane Doe</span> 2:08 PM</td>
+          <td><span class="pill-status accepted">Accepted</span></td>
+        </tr>
+        <tr class="actioned" data-suggestion="mid-term">
+          <td><span class="status-dot dismissed"></span></td>
+          <td><span class="suggestion-title">Recommend mid-term exposure review endorsement</span></td>
+          <td><span class="cat end">Endorsement</span></td>
+          <td>
+            <span class="conf med">
+              <span class="bar"><span class="bar-fill" style="width:60%;"></span></span>
+              60<span class="conf-label">% Medium</span>
+            </span>
+          </td>
+          <td><span class="impact-static none">—</span></td>
+          <td class="reviewed-cell"><span class="who">Jane Doe</span> 2:10 PM</td>
+          <td><span class="pill-status dismissed">Dismissed</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span>5 suggestions · 3 pending · 1 accepted · 1 dismissed</span>
+      <span>Click a row to review · <kbd>↑↓</kbd> navigate · <kbd>Esc</kbd> close panel</span>
+    </div>
+  </div>
+
+  <div class="design-note">
+    <p><strong>Linear-style: list optimizes for scanning, panel optimizes for reading + acting.</strong></p>
+    <ul>
+      <li><strong>Dense list rows at 44px</strong>. Title + category + confidence + impact + reviewed + status. No reasoning or sources inline. You can see all 5 suggestions in one screen.</li>
+      <li><strong>Click any row → side panel slides in from right</strong> (520px wide, semi-transparent backdrop). The selected row stays highlighted with a coral left border so you remember which one you're reviewing.</li>
+      <li><strong>Panel contains:</strong> editable title, category + confidence + impact display, full description (editable), evidence quote, sources list, <strong>auditor notes / comments thread</strong>, and a sticky footer with premium impact input + Accept/Dismiss.</li>
+      <li><strong>Edit affordance:</strong> the title and description are both click-to-edit. Hover them, you see a subtle background. Click, you're typing. Save on blur or Cmd+Enter. Pencil icon next to section header makes the affordance discoverable.</li>
+      <li><strong>Comments thread:</strong> Auditor notes appear above the input. Each note: author + time + body. New note: write in the textarea, click Save Note. Notes persist with the audit trail even if the suggestion is dismissed later.</li>
+      <li><strong>Keyboard:</strong> Arrow keys to navigate rows. Enter to open panel. Esc to close. (Mockup doesn't fully wire keyboard but that's the pattern.)</li>
+      <li><strong>Scales:</strong> 5 suggestions or 50, the list view stays the same. Side panel always opens with full context. No expanded-row visual jump.</li>
+    </ul>
+    <p style="margin-top: 12px;"><strong>The first row is pre-selected and the panel is open</strong> so you can see the comparison. Click another row to switch context. Click the X (top right of panel) or click outside the panel to close.</p>
+  </div>
+
+</div>
+
+<!-- ==== SIDE PANEL ==== -->
+<div class="panel-backdrop open" id="backdrop"></div>
+<div class="panel open" id="panel">
+  <div class="panel-header">
+    <span class="status-dot pending"></span>
+    <div class="title-wrap">
+      <h2 class="panel-title" contenteditable="true">Steel erector coded as 5403 Carpentry</h2>
+      <div class="edit-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Click title to edit
+      </div>
+    </div>
+    <button class="panel-close" id="panel-close" aria-label="Close panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="panel-meta">
+    <span class="cat miscls">Misclassification</span>
+    <span class="conf high">
+      <span class="bar"><span class="bar-fill" style="width:92%;"></span></span>
+      92<span class="conf-label">% High</span>
+    </span>
+    <span style="color: var(--text-label); font-size: 12px;">NCCI Scopes 5040</span>
+  </div>
+
+  <div class="panel-body">
+
+    <div class="panel-section">
+      <div class="panel-section-header">
+        <h4>What the AI found</h4>
+        <button class="edit-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+      </div>
+      <p class="editable-text" contenteditable="true">Insured mentioned an iron crew of three performing structural steel erection on the call. Current payroll groups these workers under 5403 Carpentry. NCCI Scopes Manual maps structural steel erection to class code 5040 Iron or Steel Erection (Frame Structures), not 5403 Carpentry.</p>
+    </div>
+
+    <div class="panel-section">
+      <h4 style="margin-bottom: 10px;">Evidence</h4>
+      <div class="quote">
+        "Yeah we had an iron crew of three out there doing the structural steel. They were on the project for about six weeks."
+        <span class="quote-attr">Insured · call transcript at 14:32</span>
+      </div>
+      <p class="reclass-note">Estimated payroll reclass: $87,400 from 5403 to 5040. You determine the final premium impact.</p>
+    </div>
+
+    <div class="panel-section">
+      <h4 style="margin-bottom: 10px;">Sources (3)</h4>
+      <div class="source-list">
+        <a class="source-chip" href="#" title="Opens Call Summary at 14:32">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Call transcript</span>
+          <span class="source-meta">14:32</span>
+          <span class="source-arrow">↗</span>
+        </a>
+        <a class="source-chip" href="#" title="Opens Payroll Q3 2025">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          <span>Payroll Q3 2025</span>
+          <span class="source-arrow">↗</span>
+        </a>
+        <a class="source-chip" href="#" title="Opens NCCI Scopes Manual class 5040">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>NCCI Scopes Manual class 5040</span>
+          <span class="source-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-header">
+        <h4>Auditor notes (2)</h4>
+      </div>
+      <div class="notes-thread">
+        <div class="note-item">
+          <div class="note-header">
+            <span class="note-author">Jane Doe</span>
+            <span class="note-time">· 2:14 PM</span>
+          </div>
+          <p class="note-body">Spoke to insured. Confirmed crew was on site approximately 6 weeks. Steel scope was structural beams + deck. Reducing AI's estimated payroll reclass to $11,800 based on actual hours.</p>
+        </div>
+        <div class="note-item">
+          <div class="note-header">
+            <span class="note-author">Jane Doe</span>
+            <span class="note-time">· 2:08 PM</span>
+          </div>
+          <p class="note-body">Flagged for senior auditor review. The 5403 vs 5040 distinction is borderline for crews that do both carpentry and steel erection. Want a second opinion before finalizing.</p>
+        </div>
+      </div>
+      <textarea class="note-input" placeholder="Add a note for audit trail..."></textarea>
+      <div class="note-actions">
+        <button class="btn-secondary">Cancel</button>
+        <button class="btn-primary-sm" disabled>Add note</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel-footer">
+    <span class="impact-large-label">Impact</span>
+    <div class="impact-large-wrap">
+      <input class="impact-large-input" value="11,800" />
+    </div>
+    <div class="panel-footer-actions">
+      <button class="btn-dismiss-lg">Dismiss</button>
+      <button class="btn-accept-lg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+        Accept
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Simple panel toggle for the mockup
+  const panel = document.getElementById('panel');
+  const backdrop = document.getElementById('backdrop');
+  const closeBtn = document.getElementById('panel-close');
+
+  function closePanel() {
+    panel.classList.remove('open');
+    backdrop.classList.remove('open');
+    document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+  }
+  function openPanel(row) {
+    document.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+    row.classList.add('selected');
+    panel.classList.add('open');
+    backdrop.classList.add('open');
+  }
+  closeBtn.addEventListener('click', closePanel);
+  backdrop.addEventListener('click', closePanel);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+  document.querySelectorAll('tbody tr').forEach(row => {
+    row.addEventListener('click', () => openPanel(row));
+  });
+
+  // Enable note button when there's text
+  const noteInput = document.querySelector('.note-input');
+  const noteBtn = document.querySelector('.note-actions .btn-primary-sm');
+  if (noteInput && noteBtn) {
+    noteInput.addEventListener('input', () => {
+      noteBtn.disabled = noteInput.value.trim().length === 0;
+    });
+  }
+</script>
+
+</body>
+</html>

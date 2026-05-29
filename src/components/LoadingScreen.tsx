@@ -1,5 +1,3 @@
-import React from "react";
-
 interface LoadingScreenProps {
   title?: string;
   subtitle?: string;

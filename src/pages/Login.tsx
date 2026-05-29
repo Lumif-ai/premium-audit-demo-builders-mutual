@@ -14,8 +14,21 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background-canvas">
       <div className="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow-sm border border-gray-200">
-        <div>
-          <h2 className="text-center text-h1 text-text-primary font-semibold">AuditIQ</h2>
+        <div className="flex flex-col items-center">
+          <div className="flex items-center gap-3 mb-4">
+            <img
+              src="/lumifai-logo.png"
+              alt="Lumif.ai"
+              className="h-7 object-contain"
+            />
+            <span className="text-[10px] uppercase tracking-wider text-text-label">for</span>
+            <img
+              src="/logos/buildersmutual.svg"
+              alt="Builders Mutual"
+              className="h-6 object-contain"
+            />
+          </div>
+          <h2 className="text-center text-h1 text-text-primary font-semibold">Premium Audit Workbench</h2>
           <p className="mt-2 text-center text-body text-text-muted">
             Sign in to your account
           </p>

@@ -50,14 +50,18 @@ export default function AppLayout() {
       {/* Top Navigation */}
       <nav className="bg-background-nav border-b border-gray-800">
         <div className="max-w-container mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <img 
-              src="/lumifai-logo.png" 
-              alt="Lumif.ai" 
+          <div className="flex items-center gap-5">
+            <img
+              src="/lumifai-logo.png"
+              alt="Lumif.ai"
               className="h-8 object-contain"
             />
-            <div className="h-6 w-px bg-gray-700"></div>
-            <div className="text-caption text-text-label">Carrier Logo</div>
+            <div className="text-[10px] uppercase tracking-wider text-text-label">for</div>
+            <img
+              src="/logos/buildersmutual.svg"
+              alt="Builders Mutual"
+              className="h-7 object-contain bg-white rounded px-2 py-1"
+            />
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right">

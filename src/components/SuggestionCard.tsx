@@ -1,11 +1,31 @@
+import { useState } from "react";
 import { AISuggestion } from "../types";
 import { getClaimsByIds } from "../services/mockDataService";
+import ConfidenceChip from "./ConfidenceChip";
+import AiReasoningPopover from "./AiReasoningPopover";
+import AiAttributionStamp from "./AiAttributionStamp";
+
+export interface AcceptedData {
+  reviewedBy: string;
+  reviewedAt: string;
+  enteredImpact: number;
+}
 
 interface SuggestionCardProps {
   suggestion: AISuggestion;
-  onAccept: () => void;
+  onAccept: (enteredImpact: number) => void;
   onDismiss: () => void;
   isAccepted: boolean;
+  acceptedData?: AcceptedData;
+}
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
 
 export default function SuggestionCard({
@@ -13,7 +33,29 @@ export default function SuggestionCard({
   onAccept,
   onDismiss,
   isAccepted,
+  acceptedData,
 }: SuggestionCardProps) {
+  const usesEvidencePattern = suggestion.confidence !== undefined;
+  const [inputValue, setInputValue] = useState<string>("");
+
+  const numericInput = inputValue.replace(/[^0-9]/g, "");
+  const parsedImpact = numericInput ? parseInt(numericInput, 10) : 0;
+  const canAccept = !usesEvidencePattern || parsedImpact > 0;
+
+  const handleAccept = () => {
+    if (usesEvidencePattern) {
+      if (!canAccept) return;
+      onAccept(parsedImpact);
+    } else {
+      onAccept(0); // legacy: Workbench falls back to suggestion.impactDelta
+    }
+  };
+
+  const manualCitation =
+    suggestion.manualRefs && suggestion.manualRefs.length > 0
+      ? `${suggestion.manualRefs[0].manualType} ${suggestion.manualRefs[0].jurisdiction} ${suggestion.manualRefs[0].section}`
+      : undefined;
+
   const getCategoryColor = () => {
     switch (suggestion.category) {
       case "MISCLASSIFICATION":
@@ -26,6 +68,10 @@ export default function SuggestionCard({
         return "bg-green-100 text-green-800";
       case "CLAIMS_MISMATCH":
         return "bg-red-100 text-red-800";
+      case "WRAP_UP_EXCLUSION":
+        return "bg-teal-100 text-teal-800";
+      case "PAYROLL_DISCREPANCY":
+        return "bg-yellow-100 text-yellow-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -33,8 +79,8 @@ export default function SuggestionCard({
 
   return (
     <div
-      className={`bg-white rounded-lg shadow-sm border p-3 ${
-        isAccepted ? "border-primary bg-primary/5" : "border-gray-200"
+      className={`bg-white rounded-lg shadow-sm border p-3 transition-all ${
+        isAccepted ? "border-accent-success/40 bg-accent-success/5" : "border-gray-200"
       }`}
     >
       <div className="flex items-start gap-2 mb-2">
@@ -43,6 +89,7 @@ export default function SuggestionCard({
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -52,15 +99,33 @@ export default function SuggestionCard({
           />
         </svg>
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2 mb-1">
+          <div className="flex items-start justify-between gap-2 mb-1.5">
             <h4 className="text-body font-semibold text-text-primary leading-tight">{suggestion.title}</h4>
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-caption font-medium ${getCategoryColor()} flex-shrink-0`}>
-              {suggestion.category.replace("_", " ")}
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-caption font-medium ${getCategoryColor()} flex-shrink-0`}
+            >
+              {suggestion.category.replace(/_/g, " ")}
             </span>
           </div>
-          
-          {/* Show current/suggested for misclassification */}
-          {suggestion.category === "MISCLASSIFICATION" && (
+
+          {/* Confidence chip + reasoning trigger (new pattern only) */}
+          {usesEvidencePattern && (
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <ConfidenceChip
+                confidence={suggestion.confidence!}
+                label={suggestion.confidenceLabel}
+              />
+              {suggestion.reasoning && (
+                <AiReasoningPopover
+                  reasoning={suggestion.reasoning}
+                  manualCitation={manualCitation}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Legacy: misclassification current/suggested block (only when not using evidence pattern) */}
+          {!usesEvidencePattern && suggestion.category === "MISCLASSIFICATION" && (
             <div className="mb-2 space-y-1 text-caption">
               <div>
                 <span className="text-text-label">Current: </span>
@@ -72,9 +137,9 @@ export default function SuggestionCard({
               </div>
             </div>
           )}
-          
+
           <p className="text-caption text-text-muted mb-2 leading-relaxed">{suggestion.description}</p>
-          
+
           {/* Claim References */}
           {suggestion.claimIdsReferenced && suggestion.claimIdsReferenced.length > 0 && (
             <div className="mb-2">
@@ -91,9 +156,9 @@ export default function SuggestionCard({
               </div>
             </div>
           )}
-          
-          {/* Manual References - Compact */}
-          {suggestion.manualRefs && suggestion.manualRefs.length > 0 && (
+
+          {/* Manual References - shown for LEGACY pattern only (new pattern uses the popover) */}
+          {!usesEvidencePattern && suggestion.manualRefs && suggestion.manualRefs.length > 0 && (
             <div className="mb-2 space-y-1">
               {suggestion.manualRefs.map((ref, index) => (
                 <div
@@ -116,19 +181,67 @@ export default function SuggestionCard({
               ))}
             </div>
           )}
-          
+
+          {/* Premium impact input (new pattern, unaccepted) */}
+          {usesEvidencePattern && !isAccepted && (
+            <div className="mb-2 pt-2 border-t border-gray-100">
+              <label htmlFor={`impact-${suggestion.id}`} className="block text-caption font-medium text-text-label mb-1">
+                Premium impact (auditor enters)
+              </label>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted text-body">$</span>
+                <input
+                  id={`impact-${suggestion.id}`}
+                  type="text"
+                  inputMode="numeric"
+                  value={inputValue ? Number(numericInput).toLocaleString("en-US") : ""}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="Enter premium impact"
+                  aria-label="Enter premium impact in dollars"
+                  className="w-full pl-6 pr-2 py-1.5 text-body border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Locked premium impact (new pattern, accepted) */}
+          {usesEvidencePattern && isAccepted && acceptedData && (
+            <div className="mb-2 pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between">
+                <span className="text-caption font-medium text-text-label">Premium impact</span>
+                <span className="text-body font-semibold text-text-primary">{formatCurrency(acceptedData.enteredImpact)}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Action row */}
           <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
-            <span className={`text-caption font-medium ${suggestion.impactDelta > 0 ? "text-accent-warning" : "text-text-muted"}`}>
-              {suggestion.impactEstimate}
-            </span>
-            <div className="flex gap-1.5">
+            {/* Legacy estimate string (only when not using evidence pattern) */}
+            {!usesEvidencePattern && (
+              <span className={`text-caption font-medium ${suggestion.impactDelta > 0 ? "text-accent-warning" : "text-text-muted"}`}>
+                {suggestion.impactEstimate}
+              </span>
+            )}
+
+            {/* Spacer when using evidence pattern + accepted (no left content) */}
+            {usesEvidencePattern && isAccepted && <span />}
+
+            {/* Spacer when using evidence pattern + unaccepted (input above provides content) */}
+            {usesEvidencePattern && !isAccepted && <span />}
+
+            <div className="flex gap-1.5 items-center">
               {!isAccepted ? (
                 <>
                   <button
-                    onClick={onAccept}
-                    className="px-2.5 py-1 text-caption font-medium text-white bg-primary rounded hover:bg-primary-hover transition-colors flex items-center gap-1"
+                    onClick={handleAccept}
+                    disabled={!canAccept}
+                    className={`px-2.5 py-1 text-caption font-medium rounded transition-colors flex items-center gap-1 ${
+                      canAccept
+                        ? "text-white bg-primary hover:bg-primary-hover"
+                        : "text-gray-400 bg-gray-200 cursor-not-allowed"
+                    }`}
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     Accept
@@ -137,12 +250,14 @@ export default function SuggestionCard({
                     onClick={onDismiss}
                     className="px-2.5 py-1 text-caption font-medium text-text-primary bg-white border border-gray-200 rounded hover:bg-gray-50 transition-colors flex items-center gap-1"
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                     Dismiss
                   </button>
                 </>
+              ) : acceptedData ? (
+                <AiAttributionStamp reviewedBy={acceptedData.reviewedBy} reviewedAt={acceptedData.reviewedAt} />
               ) : (
                 <span className="px-2.5 py-1 text-caption font-medium text-primary bg-primary/10 rounded">
                   Accepted

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { AISuggestion, Audit, Policy } from "../types";
 import QuoteInsightCard from "./QuoteInsightCard";
-import { getClaimsByIds } from "../services/mockDataService";
+import { computeIdentifiedForAudit, getClaimsByIds } from "../services/mockDataService";
 
 function formatCurrency(amount: number) {
   return new Intl.NumberFormat("en-US", {
@@ -30,7 +30,9 @@ export default function AiExecutiveReportCard({
   audit: Audit;
   suggestions: AISuggestion[];
 }) {
-  const identifiedPremium = audit.premiumIncreaseIdentified ?? 0;
+  // Pass P — sync identified premium with the live wedge so the Executive
+  // Report matches the Workbench banner and Proposed card across surfaces.
+  const identifiedPremium = computeIdentifiedForAudit(audit.id).total;
 
   const premiumDrivers = useMemo(() => {
     const sorted = [...suggestions].sort((a, b) => (b.impactDelta ?? 0) - (a.impactDelta ?? 0));

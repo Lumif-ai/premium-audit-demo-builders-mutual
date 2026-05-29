@@ -5,12 +5,19 @@ import Badge from "../components/Badge";
 import AiAgentWorklogCard from "../components/AiAgentWorklogCard";
 import AiExecutiveReportCard from "../components/AiExecutiveReportCard";
 import MeetingRecordingUpload from "../components/MeetingRecordingUpload";
+import AuditTypeSelector from "../components/AuditTypeSelector";
+import PolicySummaryCard from "../components/PolicySummaryCard";
+import StateExposureTable from "../components/StateExposureTable";
+import DisbursementUploadCta from "../components/DisbursementUploadCta";
 import {
   getAuditById,
   getPolicyById,
   getDocumentsByAuditId,
   getAISuggestionsByAuditId,
   uploadMeetingRecording,
+  computeIdentifiedForAudit,
+  getDisbursementExtractorState,
+  setAuditType,
 } from "../services/mockDataService";
 
 export default function AuditOverview() {
@@ -88,8 +95,14 @@ export default function AuditOverview() {
     return new Date(dateString).toLocaleDateString();
   };
 
-  const premiumIdentified = audit.premiumIncreaseIdentified ?? 0;
-  const aiFindingsCount = suggestions.length;
+  // Pass P — sync premium identified with Workbench wedge math so both surfaces
+  // show the same number (gates on disbursement extractor state for Acme).
+  const identifiedSummary = computeIdentifiedForAudit(audit.id);
+  const premiumIdentified = identifiedSummary.total;
+  const aiFindingsCount = identifiedSummary.count;
+  const acmeExtractorEmpty =
+    audit.id === "audit-1" && getDisbursementExtractorState(audit.id) === "empty";
+  void refreshKey; // re-render trigger so we re-read service state after navigation
   const claimsReferencedCount = new Set(
     suggestions.flatMap((s) => s.claimIdsReferenced ?? [])
   ).size;
@@ -102,15 +115,13 @@ export default function AuditOverview() {
 
   // Check if audit has findings (completed or under review)
   // Note: suggestions may exist even when step is CURRENT (during generation)
+  // Pass P — derives from computeIdentifiedForAudit (live wedge) so the KPI
+  // strip appears/hides as soon as extraction state changes.
   const hasFindings =
     audit.status === "COMPLETED" ||
     audit.steps.some((step) => step.label === "Audit under review" && step.status === "DONE") ||
-    (suggestions.length > 0 && !isGeneratingFindings) ||
-    (audit.premiumIncreaseIdentified !== undefined &&
-     audit.premiumIncreaseIdentified > 0 &&
-     !isGeneratingFindings) ||
-    (audit.misclassifiedWorkers !== undefined && audit.misclassifiedWorkers > 0 && !isGeneratingFindings) ||
-    (audit.subcontractorCoisMissing !== undefined && audit.subcontractorCoisMissing > 0 && !isGeneratingFindings);
+    (premiumIdentified > 0 && !isGeneratingFindings) ||
+    (aiFindingsCount > 0 && !isGeneratingFindings);
 
   return (
     <div className="space-y-6">
@@ -120,6 +131,17 @@ export default function AuditOverview() {
           AI-native executive audit summary, findings, and evidence
         </p>
       </div>
+
+      {/* Pass P / AC — Disbursement upload CTA when Acme extractor hasn't run yet.
+          Surfaced here too because the auditor often lands on Overview before
+          opening the Workbench. */}
+      {acmeExtractorEmpty && (
+        <DisbursementUploadCta
+          description="Open the Workbench to upload the Acme payroll register and surface subcontractor findings."
+          ctaLabel="Open Workbench"
+          onCta={() => navigate(`/audit/${audit.id}/workbench`)}
+        />
+      )}
 
       {/* KPI Strip - Only show when audit has findings */}
       {hasFindings && (
@@ -163,48 +185,8 @@ export default function AuditOverview() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Policy Summary Card */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-h2 text-text-primary font-semibold mb-4">Policy Summary</h2>
-          <dl className="space-y-3">
-            <div>
-              <dt className="text-body font-medium text-text-label">Policy Name</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.name}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Policy Number</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.policyNumber}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Written Premium</dt>
-              <dd className="mt-1 text-body text-text-primary">{formatCurrency(policy.writtenPremium)}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Class Codes</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.classCodes.join(", ")}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Broker</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.broker}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Industry</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.industry}</dd>
-            </div>
-            <div>
-              <dt className="text-body font-medium text-text-label">Primary State</dt>
-              <dd className="mt-1 text-body text-text-primary">{policy.primaryState}</dd>
-            </div>
-            {policy.additionalStates && policy.additionalStates.length > 0 && (
-              <div>
-                <dt className="text-body font-medium text-text-label">Additional States</dt>
-                <dd className="mt-1 text-body text-text-primary">
-                  {policy.additionalStates.join(", ")}
-                </dd>
-              </div>
-            )}
-          </dl>
-        </div>
+        {/* Policy Summary Card (shared component — Pass AC) */}
+        <PolicySummaryCard policy={policy} variant="full" />
 
         {/* Audit Info Card */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -212,7 +194,17 @@ export default function AuditOverview() {
           <dl className="space-y-3">
             <div>
               <dt className="text-body font-medium text-text-label">Audit Type</dt>
-              <dd className="mt-1 text-body text-text-primary">{audit.type.replace("_", " ")}</dd>
+              <dd className="mt-1">
+                <AuditTypeSelector
+                  value={audit.type}
+                  recommendation={audit.auditTypeRecommendation}
+                  onChange={(next) => {
+                    setAuditType(audit.id, next);
+                    setRefreshKey((k) => k + 1);
+                  }}
+                  hideProvenance={audit.status !== "NOT_STARTED"}
+                />
+              </dd>
             </div>
             <div>
               <dt className="text-body font-medium text-text-label">Status</dt>
@@ -322,62 +314,13 @@ export default function AuditOverview() {
         />
       )}
 
-      {/* Multi-State Exposure Segregation */}
+      {/* Multi-State Exposure Segregation (shared component — Pass AC) */}
       {audit.stateExposures && audit.stateExposures.length > 0 && (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h2 className="text-h2 text-text-primary font-semibold mb-4">
             Multi-State Exposure Segregation
           </h2>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-caption font-medium text-text-muted uppercase tracking-wider">
-                    State
-                  </th>
-                  <th className="px-6 py-3 text-left text-caption font-medium text-text-muted uppercase tracking-wider">
-                    Class Code
-                  </th>
-                  <th className="px-6 py-3 text-left text-caption font-medium text-text-muted uppercase tracking-wider">
-                    Description
-                  </th>
-                  <th className="px-6 py-3 text-right text-caption font-medium text-text-muted uppercase tracking-wider">
-                    Payroll
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {audit.stateExposures.map((exposure, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-body font-medium text-text-primary">
-                      {exposure.state}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-body text-text-muted">
-                      {exposure.classCode}
-                    </td>
-                    <td className="px-6 py-4 text-body text-text-muted">
-                      {exposure.description}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-body text-text-primary text-right font-medium">
-                      {formatCurrency(exposure.payroll)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="bg-gray-50">
-                <tr>
-                  <td colSpan={3} className="px-6 py-4 text-body font-semibold text-text-primary text-right">
-                    Total Payroll:
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-body font-bold text-text-primary text-right">
-                    {formatCurrency(
-                      audit.stateExposures.reduce((sum, exp) => sum + exp.payroll, 0)
-                    )}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+          <StateExposureTable exposures={audit.stateExposures} density="comfortable" />
         </div>
       )}
 

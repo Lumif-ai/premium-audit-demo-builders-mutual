@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Auditor Table View Mockups | Builders Mutual Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #E94F37;
+    --primary-hover: #d34329;
+    --bg: #F9FAFB;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --text-primary: #121212;
+    --text-muted: #6B7280;
+    --text-label: #9CA3AF;
+    --green-bg: #D1FAE5;
+    --green-text: #065F46;
+    --green-border: #6EE7B7;
+    --amber-bg: #FEF3C7;
+    --amber-text: #92400E;
+    --amber-border: #FCD34D;
+    --gray-bg: #F3F4F6;
+    --gray-text: #4B5563;
+    --gray-border: #E5E7EB;
+    --purple-bg: #EDE9FE;
+    --purple-text: #6D28D9;
+    --orange-bg: #FFEDD5;
+    --orange-text: #C2410C;
+    --blue-bg: #DBEAFE;
+    --blue-text: #1E40AF;
+    --teal-bg: #CCFBF1;
+    --teal-text: #115E59;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .page-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .nav {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .nav a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(233,79,55,0.06);
+  }
+  .nav a:hover { background: rgba(233,79,55,0.12); }
+  .container { padding: 40px; max-width: 1400px; margin: 0 auto; }
+  .section { margin-bottom: 80px; }
+  .section-label {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+  .section h2 {
+    margin: 0 0 6px 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .section .subtitle {
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .pros-cons strong { color: var(--text-primary); }
+  .pros { color: #065F46; }
+  .cons { color: #B91C1C; }
+
+  /* ====== TABLE PRIMITIVES ====== */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+  .toolbar .label { color: var(--text-label); font-size: 12px; font-weight: 500; }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .filter-chip.active {
+    background: rgba(233,79,55,0.08);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .search {
+    margin-left: auto;
+    padding: 6px 10px 6px 28px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 13px;
+    width: 220px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cpath d='m21 21-4.3-4.3'%3E%3C/path%3E%3C/svg%3E") no-repeat 8px center;
+  }
+  table.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.audit-table thead {
+    background: var(--bg);
+  }
+  table.audit-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  table.audit-table th .sort {
+    color: var(--text-label);
+    margin-left: 4px;
+    font-size: 10px;
+  }
+  table.audit-table th.active .sort { color: var(--primary); }
+  table.audit-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.audit-table tr:hover { background: rgba(233,79,55,0.02); }
+  table.audit-table tr.expanded { background: rgba(233,79,55,0.04); }
+  table.audit-table tr.accepted-row { background: rgba(16,185,129,0.04); }
+  table.audit-table tr.dismissed-row { background: var(--gray-bg); opacity: 0.7; }
+  .status-icon {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-pending { background: var(--amber-border); }
+  .status-accepted { background: #10B981; }
+  .status-dismissed { background: #9CA3AF; }
+  .row-expand {
+    cursor: pointer;
+    color: var(--text-muted);
+    margin-right: 6px;
+    font-size: 10px;
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  tr.expanded .row-expand { transform: rotate(90deg); }
+  .suggestion-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: inline-block;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge.miscls { background: var(--purple-bg); color: var(--purple-text); }
+  .badge.exp { background: var(--orange-bg); color: var(--orange-text); }
+  .badge.end { background: var(--blue-bg); color: var(--blue-text); }
+  .badge.alloc { background: #D1FAE5; color: #065F46; }
+  .badge.clm { background: #FEE2E2; color: #991B1B; }
+  .badge.wrap { background: var(--teal-bg); color: var(--teal-text); }
+  .badge.pay { background: #FEF3C7; color: #92400E; }
+  .confidence-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .confidence-chip .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+  .conf-high { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+  .conf-med { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+  .conf-low { background: var(--gray-bg); color: var(--gray-text); border-color: var(--gray-border); }
+  .impact-cell {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .impact-input {
+    width: 110px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(233,79,55,0.2);
+  }
+  .impact-input::placeholder { color: var(--text-label); }
+  .impact-display {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .impact-display .arrow { color: var(--primary); margin-left: 4px; }
+  .reviewed-cell {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .reviewed-cell .by { font-weight: 600; color: var(--text-primary); }
+  .btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-accept { background: var(--primary); color: white; }
+  .btn-accept:hover { background: var(--primary-hover); }
+  .btn-dismiss { background: white; color: var(--text-primary); border: 1px solid var(--border-strong); }
+  .btn-dismiss:hover { background: var(--bg); }
+  .btn-disabled { background: var(--gray-bg); color: var(--text-label); cursor: not-allowed; }
+  .row-detail {
+    background: rgba(233,79,55,0.03);
+    border-top: 1px dashed var(--border-strong);
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  .row-detail td {
+    padding: 16px 24px 20px 38px;
+    border-bottom: none;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+  }
+  .detail-block h4 {
+    margin: 0 0 6px 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-label);
+    font-weight: 600;
+  }
+  .detail-block p {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+  .quote {
+    background: var(--bg);
+    border-left: 3px solid var(--primary);
+    padding: 10px 14px;
+    margin: 0 0 10px 0;
+    font-style: italic;
+    color: var(--text-primary);
+    font-size: 13px;
+    border-radius: 0 6px 6px 0;
+  }
+  .citation {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--primary);
+    font-weight: 500;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .source-link:hover { text-decoration: underline; }
+  .impact-large-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .impact-large-row label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-label);
+    font-weight: 600;
+  }
+  .impact-large-input {
+    width: 160px;
+    padding: 10px 12px;
+    font-size: 18px;
+    font-weight: 600;
+    border: 2px solid var(--border-strong);
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-family: inherit;
+  }
+  .impact-large-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(233,79,55,0.15);
+  }
+  .btn-lg { padding: 10px 18px; font-size: 14px; }
+  .keyboard-hints {
+    display: flex;
+    gap: 16px;
+    padding: 10px 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .keyboard-hints kbd {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  /* Variant 2 split layout */
+  .split-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .split-left {
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    max-height: 720px;
+    overflow-y: auto;
+  }
+  .split-list-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .split-list-item:hover { background: rgba(233,79,55,0.04); }
+  .split-list-item.selected {
+    background: rgba(233,79,55,0.08);
+    border-left: 3px solid var(--primary);
+    padding-left: 13px;
+  }
+  .split-list-item .item-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .split-list-item .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .split-right {
+    padding: 28px 32px;
+  }
+  .split-right h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .split-right .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  /* Variant 3 two-tier */
+  .tier-header {
+    padding: 14px 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tier-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .tier-count {
+    background: var(--primary);
+    color: white;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  /* Variant 1 expanded row pattern */
+  .v1-expanded-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+  }
+
+  /* Inline tag styles inside expanded blocks */
+  .pill {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .pill.warn { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Auditor Table View Mockups</h1>
+  <p>Three layouts for the AI Review tab. Same data, different organization. Pick one (or remix) before we build.</p>
+  <div class="nav">
+    <a href="#v1">Variant 1: Excel-dense</a>
+    <a href="#v2">Variant 2: Master-detail split</a>
+    <a href="#v3">Variant 3: Two-tier (Pending + Actioned)</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ====================================================================
+     VARIANT 1: Excel-dense full-width table
+     ==================================================================== -->
+<section class="section" id="v1">
+  <span class="section-label">Variant 1</span>
+  <h2>Excel-dense full-width table</h2>
+  <p class="subtitle">All suggestions in one scannable grid. Sort any column. Filter by category, confidence, or status. Click a row to expand its full reasoning + evidence in place. Inline edit the premium impact cell.</p>
+  <div class="pros-cons">
+    <div class="pros"><strong>Good for:</strong> Auditors who triage 30+ suggestions a day. Maximum density. Excel keyboard discipline (Tab to next cell, Enter to expand, A to accept, D to dismiss). Sort by confidence to attack high-confidence first.</div>
+    <div class="cons"><strong>Trade-off:</strong> Less dramatic for the demo audience because everything is dense. Audit director watching may need a second to find the focal point.</div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <span class="label">Filter:</span>
+      <span class="filter-chip active">All (5)</span>
+      <span class="filter-chip">Pending (3)</span>
+      <span class="filter-chip">Accepted (1)</span>
+      <span class="filter-chip">Dismissed (1)</span>
+      <span class="label">Category:</span>
+      <span class="filter-chip">All</span>
+      <span class="label">Min confidence:</span>
+      <span class="filter-chip">Any</span>
+      <input class="search" placeholder="Search suggestions..." />
+    </div>
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th class="active">Suggestion <span class="sort">▲</span></th>
+          <th>Category</th>
+          <th class="active">Confidence <span class="sort">▼</span></th>
+          <th>Citation</th>
+          <th class="active">Premium impact <span class="sort">▼</span></th>
+          <th>Reviewed</th>
+          <th style="width:160px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Row 1: Pending steel erector -->
+        <tr class="expanded">
+          <td><span class="row-expand">▶</span><span class="status-icon status-pending" title="Pending"></span></td>
+          <td><span class="suggestion-title">Possible misclassification: Steel erector coded as 5403 Carpentry</span></td>
+          <td><span class="badge miscls">MISCLASSIFICATION</span></td>
+          <td><span class="confidence-chip conf-high"><span class="dot"></span>92% High</span></td>
+          <td><span class="citation">NCCI Scopes 5040</span></td>
+          <td><input class="impact-input" placeholder="Enter $" value="11,800" /></td>
+          <td class="reviewed-cell">—</td>
+          <td><button class="btn btn-accept">✓ Accept</button> <button class="btn btn-dismiss">✕</button></td>
+        </tr>
+        <tr class="row-detail">
+          <td colspan="8">
+            <div class="v1-expanded-content">
+              <div class="detail-block">
+                <h4>AI Reasoning</h4>
+                <p>Insured mentioned an iron crew of three performing structural steel erection on the call. Current payroll groups these workers under 5403 Carpentry. NCCI Scopes maps structural steel erection to 5040 Iron Erection.</p>
+                <div class="quote">"Yeah we had an iron crew of three out there doing the structural steel. They were on the project for about six weeks." <br /><span style="font-style:normal; color:var(--text-muted); font-size:12px;">— Insured, call transcript 14:32</span></div>
+                <p style="font-size:12px; color: var(--text-muted);"><strong>Estimated payroll reclass:</strong> $87,400 from 5403 to 5040. Auditor enters final premium impact.</p>
+              </div>
+              <div class="detail-block">
+                <h4>Sources</h4>
+                <a class="source-link">📄 Call transcript (Apr 8, 2026) ↗</a><br />
+                <a class="source-link">📊 Payroll Q3 2025 ↗</a><br />
+                <a class="source-link">📕 NCCI Scopes Manual class 5040 ↗</a>
+                <div style="margin-top:14px;">
+                  <span class="pill">Confidence band: 90-95%</span>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <!-- Row 2: Pending uninsured subs -->
+        <tr>
+          <td><span class="row-expand">▶</span><span class="status-icon status-pending"></span></td>
+          <td><span class="suggestion-title">Uninsured roofing subcontractors</span></td>
+          <td><span class="badge exp">MISSING EXPOSURE</span></td>
+          <td><span class="confidence-chip conf-high"><span class="dot"></span>88% High</span></td>
+          <td><span class="citation">NCCI Basic Rule 2-D</span></td>
+          <td><input class="impact-input" placeholder="Enter $" /></td>
+          <td class="reviewed-cell">—</td>
+          <td><button class="btn btn-disabled">✓ Accept</button> <button class="btn btn-dismiss">✕</button></td>
+        </tr>
+        <!-- Row 3: Pending PMs -->
+        <tr>
+          <td><span class="row-expand">▶</span><span class="status-icon status-pending"></span></td>
+          <td><span class="suggestion-title">Project managers misclassified as 8810 Clerical</span></td>
+          <td><span class="badge miscls">MISCLASSIFICATION</span></td>
+          <td><span class="confidence-chip conf-med"><span class="dot"></span>76% Medium</span></td>
+          <td><span class="citation">NCCI Scopes 5606</span></td>
+          <td><input class="impact-input" placeholder="Enter $" /></td>
+          <td class="reviewed-cell">—</td>
+          <td><button class="btn btn-disabled">✓ Accept</button> <button class="btn btn-dismiss">✕</button></td>
+        </tr>
+        <!-- Row 4: Accepted multi-state -->
+        <tr class="accepted-row">
+          <td><span class="status-icon status-accepted"></span></td>
+          <td><span class="suggestion-title">Multi-state payroll segregation verified</span></td>
+          <td><span class="badge alloc">STATE ALLOCATION</span></td>
+          <td><span class="confidence-chip conf-high"><span class="dot"></span>95% High</span></td>
+          <td><span class="citation">NCCI Basic Rule 4-C</span></td>
+          <td class="impact-display">$0</td>
+          <td class="reviewed-cell"><span class="by">Jane Doe</span><br />2:08 PM</td>
+          <td><span style="font-size:11px; color:#065F46; font-weight:600;">✓ Accepted</span></td>
+        </tr>
+        <!-- Row 5: Dismissed endorsement -->
+        <tr class="dismissed-row">
+          <td><span class="status-icon status-dismissed"></span></td>
+          <td><span class="suggestion-title">Recommend mid-term exposure review endorsement</span></td>
+          <td><span class="badge end">ENDORSEMENT</span></td>
+          <td><span class="confidence-chip conf-med"><span class="dot"></span>60% Medium</span></td>
+          <td><span class="citation">—</span></td>
+          <td class="impact-display">—</td>
+          <td class="reviewed-cell"><span class="by">Jane Doe</span><br />2:10 PM</td>
+          <td><span style="font-size:11px; color:var(--text-muted); font-weight:600;">✕ Dismissed</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="keyboard-hints">
+      <span><kbd>↑↓</kbd>Navigate rows</span>
+      <span><kbd>Enter</kbd>Expand</span>
+      <span><kbd>Tab</kbd>Next cell</span>
+      <span><kbd>A</kbd>Accept</span>
+      <span><kbd>D</kbd>Dismiss</span>
+      <span><kbd>⌘F</kbd>Search</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================================
+     VARIANT 2: Master-detail split
+     ==================================================================== -->
+<section class="section" id="v2">
+  <span class="section-label">Variant 2</span>
+  <h2>Master-detail split layout</h2>
+  <p class="subtitle">Compact suggestion list on the left, full evidence + decision interface on the right. The auditor picks one suggestion at a time and sees everything they need to act. Inspired by email client UX (Outlook, Superhuman).</p>
+  <div class="pros-cons">
+    <div class="pros"><strong>Good for:</strong> Demo audience because there's one obvious focal point on screen at all times. The Accept/Dismiss area gets visual weight. Evidence and reasoning are inline visible without a popover click.</div>
+    <div class="cons"><strong>Trade-off:</strong> Lower density than V1. Auditor sees only one suggestion's detail at a time, less Excel-feel.</div>
+  </div>
+
+  <div class="split-layout">
+    <!-- Left: list -->
+    <div class="split-left">
+      <div class="toolbar" style="background: var(--surface); border-bottom: 1px solid var(--border);">
+        <span class="filter-chip active">All</span>
+        <span class="filter-chip">Pending</span>
+        <span class="filter-chip">Done</span>
+        <input class="search" style="margin-left:auto; width:140px;" placeholder="Search..." />
+      </div>
+      <div class="split-list-item selected">
+        <span class="item-title">Possible misclassification: Steel erector coded as 5403 Carpentry</span>
+        <div class="item-meta">
+          <span class="status-icon status-pending"></span>
+          <span class="confidence-chip conf-high" style="padding: 0 6px;"><span class="dot"></span>92%</span>
+          <span class="badge miscls" style="font-size:10px;">MISCLASS</span>
+        </div>
+      </div>
+      <div class="split-list-item">
+        <span class="item-title">Uninsured roofing subcontractors</span>
+        <div class="item-meta">
+          <span class="status-icon status-pending"></span>
+          <span class="confidence-chip conf-high" style="padding:0 6px;"><span class="dot"></span>88%</span>
+          <span class="badge exp" style="font-size:10px;">MISSING EXP</span>
+        </div>
+      </div>
+      <div class="split-list-item">
+        <span class="item-title">Project managers misclassified as 8810 Clerical</span>
+        <div class="item-meta">
+          <span class="status-icon status-pending"></span>
+          <span class="confidence-chip conf-med" style="padding:0 6px;"><span class="dot"></span>76%</span>
+          <span class="badge miscls" style="font-size:10px;">MISCLASS</span>
+        </div>
+      </div>
+      <div class="split-list-item" style="opacity:0.7;">
+        <span class="item-title">Multi-state payroll segregation verified</span>
+        <div class="item-meta">
+          <span class="status-icon status-accepted"></span>
+          <span style="font-size:11px;">Jane Doe, 2:08 PM</span>
+        </div>
+      </div>
+      <div class="split-list-item" style="opacity:0.6;">
+        <span class="item-title">Recommend mid-term exposure review endorsement</span>
+        <div class="item-meta">
+          <span class="status-icon status-dismissed"></span>
+          <span style="font-size:11px;">Jane Doe, 2:10 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: detail -->
+    <div class="split-right">
+      <h3>Possible misclassification: Steel erector coded as 5403 Carpentry</h3>
+      <div class="meta-row">
+        <span class="badge miscls">MISCLASSIFICATION</span>
+        <span class="confidence-chip conf-high"><span class="dot"></span>92% High confidence</span>
+        <span class="citation">NCCI Scopes 5040</span>
+      </div>
+
+      <div class="detail-block">
+        <h4>What the AI found</h4>
+        <p>Insured mentioned an iron crew of three performing structural steel erection on the call. Current payroll groups these workers under 5403 Carpentry. NCCI Scopes Manual maps structural steel erection to 5040 Iron or Steel Erection (Frame Structures).</p>
+      </div>
+
+      <div class="detail-block">
+        <h4>Source evidence</h4>
+        <div class="quote">"Yeah we had an iron crew of three out there doing the structural steel. They were on the project for about six weeks." <br /><span style="font-style:normal; color:var(--text-muted); font-size:12px;">— Insured, call transcript at 14:32 · <a class="source-link" style="display:inline;">View transcript ↗</a></span></div>
+        <p style="font-size:12px; color: var(--text-muted);"><strong>Estimated payroll reclass:</strong> $87,400 from 5403 to 5040. Auditor determines final premium impact.</p>
+      </div>
+
+      <div class="detail-block">
+        <h4>References</h4>
+        <p style="margin-bottom:8px;">
+          <a class="source-link">📕 NCCI Scopes Manual class 5040 ↗</a>
+        </p>
+        <p style="font-size:12px; color:var(--text-muted);">Iron or steel erection (frame structures): includes structural beam, column, and girder placement, regardless of building height.</p>
+      </div>
+
+      <div class="impact-large-row">
+        <label>Premium impact</label>
+        <span style="color: var(--text-muted); font-size:18px;">$</span>
+        <input class="impact-large-input" placeholder="Enter amount" value="11,800" />
+        <button class="btn btn-accept btn-lg">✓ Accept</button>
+        <button class="btn btn-dismiss btn-lg">Dismiss</button>
+      </div>
+      <p style="font-size:11px; color: var(--text-muted); margin-top: 8px;">The AI does not propose a dollar amount. You enter the impact based on the reasoning and your judgment.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================================================================
+     VARIANT 3: Two-tier
+     ==================================================================== -->
+<section class="section" id="v3">
+  <span class="section-label">Variant 3</span>
+  <h2>Two-tier table (Pending + Actioned)</h2>
+  <p class="subtitle">Pending suggestions on top with the focused one expanded inline. Actioned suggestions in a collapsed audit-trail table below. Both are tables, both support Excel-style edit. Top tier shows the work to do; bottom tier shows the work already done.</p>
+  <div class="pros-cons">
+    <div class="pros"><strong>Good for:</strong> Workflow clarity. The auditor sees "here's what's left" and "here's what I've done." Audit trail is browsable without leaving the page. Demo narrative: "review pending, see history" lands clearly.</div>
+    <div class="cons"><strong>Trade-off:</strong> Two tables on screen takes more vertical space. Less dense than V1.</div>
+  </div>
+
+  <!-- Pending tier -->
+  <div class="panel" style="margin-bottom: 20px;">
+    <div class="tier-header">
+      <h3>Pending review <span class="tier-count">3</span></h3>
+      <div style="display:flex; gap: 8px;">
+        <span class="filter-chip">By confidence ▼</span>
+        <span class="filter-chip">By category ▼</span>
+      </div>
+    </div>
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th>Suggestion</th>
+          <th>Category</th>
+          <th>Confidence</th>
+          <th>Premium impact</th>
+          <th style="width:200px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="expanded">
+          <td><span class="row-expand">▶</span></td>
+          <td><span class="suggestion-title">Possible misclassification: Steel erector coded as 5403 Carpentry</span></td>
+          <td><span class="badge miscls">MISCLASSIFICATION</span></td>
+          <td><span class="confidence-chip conf-high"><span class="dot"></span>92% High</span></td>
+          <td><input class="impact-input" placeholder="Enter $" value="11,800" /></td>
+          <td><button class="btn btn-accept">✓ Accept</button> <button class="btn btn-dismiss">Dismiss</button></td>
+        </tr>
+        <tr class="row-detail">
+          <td colspan="6">
+            <div class="detail-grid">
+              <div class="detail-block">
+                <h4>What the AI found</h4>
+                <p>Insured mentioned an iron crew of three performing structural steel erection on the call. NCCI Scopes maps structural steel erection to 5040 Iron Erection.</p>
+                <div class="quote">"Yeah we had an iron crew of three out there doing the structural steel."<br /><span style="font-style:normal; color:var(--text-muted); font-size:12px;">— Call transcript 14:32 · <a class="source-link" style="display:inline;">Open ↗</a></span></div>
+              </div>
+              <div class="detail-block">
+                <h4>Citation &amp; references</h4>
+                <p>
+                  <span class="citation">NCCI Scopes 5040</span><br /><br />
+                  <a class="source-link">📄 Transcript ↗</a><br />
+                  <a class="source-link">📊 Payroll Q3 2025 ↗</a>
+                </p>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:8px;">Est. payroll reclass: $87,400. Auditor enters impact.</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="row-expand">▶</span></td>
+          <td><span class="suggestion-title">Uninsured roofing subcontractors</span></td>
+          <td><span class="badge exp">MISSING EXPOSURE</span></td>
+          <td><span class="confidence-chip conf-high"><span class="dot"></span>88% High</span></td>
+          <td><input class="impact-input" placeholder="Enter $" /></td>
+          <td><button class="btn btn-disabled">✓ Accept</button> <button class="btn btn-dismiss">Dismiss</button></td>
+        </tr>
+        <tr>
+          <td><span class="row-expand">▶</span></td>
+          <td><span class="suggestion-title">Project managers misclassified as 8810 Clerical</span></td>
+          <td><span class="badge miscls">MISCLASSIFICATION</span></td>
+          <td><span class="confidence-chip conf-med"><span class="dot"></span>76% Medium</span></td>
+          <td><input class="impact-input" placeholder="Enter $" /></td>
+          <td><button class="btn btn-disabled">✓ Accept</button> <button class="btn btn-dismiss">Dismiss</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Actioned tier -->
+  <div class="panel">
+    <div class="tier-header">
+      <h3 style="color: var(--text-muted);">Actioned <span class="tier-count" style="background: var(--text-label);">2</span></h3>
+      <span class="source-link">Show all 12 actions across this audit ↗</span>
+    </div>
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th style="width:32px;"></th>
+          <th>Suggestion</th>
+          <th>Category</th>
+          <th>Decision</th>
+          <th>Premium impact</th>
+          <th>Reviewed by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="accepted-row">
+          <td><span class="status-icon status-accepted"></span></td>
+          <td><span class="suggestion-title">Multi-state payroll segregation verified</span></td>
+          <td><span class="badge alloc">STATE ALLOCATION</span></td>
+          <td><span style="color:#065F46; font-weight:600; font-size:12px;">✓ Accepted</span></td>
+          <td class="impact-display">$0</td>
+          <td class="reviewed-cell"><span class="by">Jane Doe</span> · 2:08 PM</td>
+        </tr>
+        <tr class="dismissed-row">
+          <td><span class="status-icon status-dismissed"></span></td>
+          <td><span class="suggestion-title">Recommend mid-term exposure review endorsement</span></td>
+          <td><span class="badge end">ENDORSEMENT</span></td>
+          <td><span style="color:var(--text-muted); font-weight:600; font-size:12px;">✕ Dismissed</span></td>
+          <td class="impact-display">—</td>
+          <td class="reviewed-cell"><span class="by">Jane Doe</span> · 2:10 PM</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<!-- Discussion section -->
+<section class="section" style="border-top: 1px solid var(--border); padding-top: 40px;">
+  <h2 style="font-size: 18px;">Discussion points before we build</h2>
+  <ol style="line-height: 1.8; color: var(--text-primary);">
+    <li><strong>Density vs focus.</strong> V1 maximizes density (Excel power user). V2 maximizes focus (one suggestion at a time). V3 is a middle ground (table with one expanded). Which matches Liz's team's actual workflow?</li>
+    <li><strong>Where does this live?</strong> Replace the existing AI Co-Pilot sidebar entirely? Or add as a new "AI Review" tab to the existing IconTabs? My instinct: new tab, default selected when opening the Workbench. Other tabs (Documents, Payroll, etc.) remain for the auditor's deeper context.</li>
+    <li><strong>Inline edit interactions.</strong> Click cell to edit, Tab to next row, Enter to commit. Should empty input block Accept? (Current: yes.) Should typing 0 be allowed for "no impact"? (Common case for state-allocation findings.)</li>
+    <li><strong>What does "Edit" mean post-Accept?</strong> If the auditor accepts a $11,800 impact and later wants to change it: can they? Or does the audit trail freeze it? My instinct: yes, editable, but each change adds a new audit-trail row (just like Excel revision history).</li>
+    <li><strong>Bulk actions.</strong> Should Cmd+click select multiple rows for bulk Accept/Dismiss? Useful when 5 of 7 suggestions are obvious accepts.</li>
+    <li><strong>Filter/sort defaults.</strong> Open with sort = "Confidence descending" (highest confidence first)? Or sort = "Premium impact descending" (biggest dollars first)? Or just keep order = AI's original order?</li>
+    <li><strong>Source link behavior.</strong> Click "View transcript" — does it open in a new tab, slide in a side panel, or jump to the Call Summary tab with the timestamp highlighted? Side panel feels right.</li>
+    <li><strong>"AI confidence" copy.</strong> Right now I'm showing "92% High". Should it be just "High" (qualitative)? Just "92%" (quantitative)? Both? Some auditors might find percentages spurious-precise; others might want them.</li>
+    <li><strong>Scene 5 (PEAK) consistency.</strong> If we use V1 or V3 here, the disbursement extraction in Scene 5 can use the same table pattern (the 3 buckets = 3 filter chips on top, drill-down = row expand). That's elegant. V2 doesn't compose as cleanly with the buckets.</li>
+  </ol>
+</section>
+
+</div>
+
+</body>
+</html>

@@ -10,11 +10,20 @@ interface Tab {
 interface IconTabsProps {
   tabs: Tab[];
   defaultTab?: string;
+  // Optional controlled mode — if both provided, parent owns the active tab.
+  activeTab?: string;
+  onTabChange?: (id: string) => void;
 }
 
-export default function IconTabs({ tabs, defaultTab }: IconTabsProps) {
-  const [activeTab, setActiveTab] = useState(defaultTab || tabs[0]?.id);
+export default function IconTabs({ tabs, defaultTab, activeTab: controlledActive, onTabChange }: IconTabsProps) {
+  const [internalActiveTab, setInternalActiveTab] = useState(defaultTab || tabs[0]?.id);
   const [expandedTab, setExpandedTab] = useState<string | null>(null);
+
+  const activeTab = controlledActive ?? internalActiveTab;
+  const setActiveTab = (id: string) => {
+    if (onTabChange) onTabChange(id);
+    if (controlledActive === undefined) setInternalActiveTab(id);
+  };
 
   const activeTabContent = tabs.find((tab) => tab.id === activeTab)?.content;
 

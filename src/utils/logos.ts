@@ -46,6 +46,16 @@ const LOGO_PATHS: Record<string, { local: string; cdn: string }> = {
     local: "/logos/outlook.svg",
     cdn: "https://logo.clearbit.com/microsoft.com",
   },
+  // Pass Z — Builders Mutual brand mark; sourced directly from
+  // buildersmutual.com/images/bmic-logo-main.svg
+  bm: {
+    local: "/logos/buildersmutual.svg",
+    cdn: "https://www.buildersmutual.com/images/bmic-logo-main.svg",
+  },
+  buildersmutual: {
+    local: "/logos/buildersmutual.svg",
+    cdn: "https://www.buildersmutual.com/images/bmic-logo-main.svg",
+  },
 };
 
 // Set to true to use local files from /public/logos/, false to use CDN

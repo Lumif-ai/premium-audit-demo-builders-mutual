@@ -19,3 +19,94 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Pass C custom keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInDown {
+  from { transform: translateY(-8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes countBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); color: #E94F37; }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Pass Z — Print stylesheet for the audit report preview.
+ *
+ * Strips app chrome (nav, sidebar, toolbar buttons) and lays out the
+ * report on letter-sized paper with section-aware page breaks.
+ * ------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  /* Hide everything by default in print, then re-show only the report. */
+  .no-print,
+  nav,
+  aside,
+  header {
+    display: none !important;
+  }
+
+  /* When the report is mounted, show only it. */
+  .audit-report-root {
+    background: white !important;
+    min-height: 0 !important;
+  }
+
+  .audit-report-paper {
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  /* Section page breaks — try not to split a section across pages. */
+  .report-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Always keep section header with its body. */
+  h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Strip the inline-edit affordance (dashed underline + tint) from the
+   * printed / exported copy — the report should read as a clean document. */
+  .inline-edit-affordance {
+    border-bottom: none !important;
+    background: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
