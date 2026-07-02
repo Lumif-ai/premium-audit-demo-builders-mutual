@@ -12,11 +12,14 @@ export default function VerdictBar({
   needsReviewCount,
   likelyNotCount,
 }: VerdictBarProps) {
+  // `total` stays the full disbursement line-item count (subs + non-subs);
+  // the non-subs are filtered out and no longer surfaced as their own cell, so
+  // the headline shows only the two actionable buckets.
   const total = aiConfirmedCount + needsReviewCount + likelyNotCount;
   return (
     <div className="bg-white rounded-lg border border-gray-100 px-6 py-4">
       <div className="flex items-center justify-between">
-        <div className="grid grid-cols-3 gap-8 flex-1">
+        <div className="grid grid-cols-2 gap-8 flex-1">
           <VerdictBarCell
             count={aiConfirmedCount}
             label="AI Confirmed"
@@ -28,12 +31,6 @@ export default function VerdictBar({
             label="Need Review"
             accentClass="text-amber-600"
             dotClass="bg-amber-500"
-          />
-          <VerdictBarCell
-            count={likelyNotCount}
-            label="Likely Non-Subs"
-            accentClass="text-text-secondary"
-            dotClass="bg-gray-400"
           />
         </div>
         <div className="pl-6 ml-6 border-l border-gray-100 text-right">

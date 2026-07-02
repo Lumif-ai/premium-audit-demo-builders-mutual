@@ -148,7 +148,7 @@
   - *Beat 1 (during upload + ingestion, 2:35 to 2:50):*
     > "Auditor drags the report in. 38 line items, $3.2 million in payments across the audit window."
   - *Beat 2 (when 3-bucket reveal lands, 2:50 to 3:10):*
-    > "The AI categorizes every line into three confidence buckets. Six are AI-confirmed subs, COI on file. Twelve need review. Twenty look like materials or overhead, not a sub."
+    > "The AI reads every line and surfaces the subcontractor payments, sorted by confidence. Six are AI-confirmed subs, COI on file. Twelve need review."
   - *Beat 3 (when auditor drills into a Needs Review row, 3:10 to 3:50):*
     > "This is the part that matters. The auditor clicks into one that needs review. The AI shows the source line items it pulled from, and the reasoning behind the flag. The auditor decides. The AI just narrows the haystack."
   - *Beat 4 (after auditor confirms, 3:50 to 4:00):*
@@ -161,7 +161,7 @@
   - At 2:35, file picker visual (no actual upload), 500ms then transition to ingestion loader.
   - From 2:35 to 2:43 — `<IngestionStageLoader>` runs 4 stages over 8 seconds with coral pulsing dot + stage text + thin progress line: "Parsing disbursement report..." → "Matching vendors..." → "Checking COIs..." → "Categorizing by confidence."
   - At 2:43 — loader fades out. From 2:43 to 2:50, prep for reveal (fade-in choreography below starts at 2:50).
-  - At 2:50 — **verdict bar fades in** (250ms): `6 AI Confirmed | 12 Need Review | 20 Likely Non-Subs` in large numerals at the top of the bucket area. (The verdict bar keeps all three counts — it's the aggregate "AI triaged everything" headline.) Then **both rendered bucket sections fade in together** (400ms, NO per-row stagger):
+  - At 2:50 — **verdict bar fades in** (250ms): `6 AI Confirmed | 12 Need Review` in large numerals at the top of the bucket area, with `Total line items 38` on the right. (The "Likely Non-Subs" cell has been removed entirely — non-subs are filtered out and never surfaced; Total stays 38, the real report line count.) Then **both rendered bucket sections fade in together** (400ms, NO per-row stagger):
     - **AI Confirmed (6 vendors, green left-border, compact):** Vendor name, total paid, COI status (green check), `<ConfidenceChip>` rendered only when borderline (none in this section since all are 95-99%).
     - **Needs Review (12 vendors, amber left-border + subtle amber background tint, 50%+ vertical real estate):** Vendor name, total paid, `<ConfidenceChip>` shown for borderline values (75-85%). "Review" button per row.
     - *(The "Likely Not a Sub" bucket is no longer rendered as its own section — its 20 count still shows in the verdict bar headline, but the expandable list is cut.)*
@@ -182,7 +182,7 @@
 - **Wow:** Yes (scorecard #3, PEAK).
 - **Data shown:**
   - Filename: `acme-disbursement-report-2025-Q4.csv`
-  - Verdict-bar counts (headline, unchanged through the scene): 6 AI Confirmed / 12 Needs Review / 20 Likely Non-Subs (sum: 38)
+  - Verdict-bar counts (headline): 6 AI Confirmed / 12 Needs Review, Total line items 38 (non-subs cell removed)
   - Rendered bucket counts at start: 6 AI Confirmed / 12 Needs Review (Likely Not a Sub section not rendered)
   - Rendered bucket counts at end: 7 AI Confirmed / 11 Needs Review (after the BlueRidge confirm)
   - Drill-in row: BlueRidge Fabrication, LLC, $18,400, 3 source payments (Q3 2025)
