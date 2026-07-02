@@ -8,13 +8,13 @@ interface SubExtractionBucketsProps {
   onRowMoveTo?: (rowId: string, target: DisbursementBucketKey) => void;
 }
 
-function summarizeCategories(report: DisbursementReport): string {
-  const classifications = report.buckets.likelyNotASub.rows.map((r) => r.aiClassification);
-  const unique = Array.from(new Set(classifications)).slice(0, 4);
-  return `Flagged as: ${unique.join(", ").toLowerCase()}`;
-}
-
 export default function SubExtractionBuckets({ report, onRowReview, moves, onRowMoveTo }: SubExtractionBucketsProps) {
+  // The "Likely Not a Sub" bucket is intentionally not rendered as its own
+  // expandable section: the auditor already has full move-control over every
+  // row (called out in the voiceover), so surfacing the low-value bucket plus
+  // a demonstrative move added screen time without new signal. Its count still
+  // appears in the VerdictBar headline, and the underlying data still backs the
+  // premium-impact math in DisbursementExtractor.
   return (
     <div className="space-y-3">
       <BucketSection
@@ -27,15 +27,6 @@ export default function SubExtractionBuckets({ report, onRowReview, moves, onRow
       <BucketSection
         bucketKey="needsReview"
         bucket={report.buckets.needsReview}
-        onRowReview={onRowReview}
-        moves={moves}
-        onRowMoveTo={onRowMoveTo}
-      />
-      <BucketSection
-        bucketKey="likelyNotASub"
-        bucket={report.buckets.likelyNotASub}
-        defaultCollapsed={true}
-        previewCategories={summarizeCategories(report)}
         onRowReview={onRowReview}
         moves={moves}
         onRowMoveTo={onRowMoveTo}

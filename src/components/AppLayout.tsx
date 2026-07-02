@@ -60,7 +60,7 @@ export default function AppLayout() {
             <img
               src="/logos/buildersmutual.svg"
               alt="Builders Mutual"
-              className="h-7 object-contain bg-white rounded px-2 py-1"
+              className="h-11 object-contain bg-white rounded-md px-3 py-1.5"
             />
           </div>
           <div className="flex items-center gap-3">

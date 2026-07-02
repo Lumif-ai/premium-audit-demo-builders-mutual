@@ -2,7 +2,7 @@
 
 > Generated: 2026-05-24
 > Demo mode: Click-through (recorded video)
-> Total: 5:10 across 7 scenes (Scene 5 PEAK extended by +10s per Pass C brainstorm: portal-link modal demo + Likely Not → Confirmed sub-scene)
+> Total: ~5:00 across 7 scenes (Scene 5 PEAK: portal-link modal demo retained; the Likely-Not-a-Sub expand+move sub-scene has been cut, −10s)
 > Persona: Liz Harris (Technical Manager, Audit Dept) + audit director + management
 > Companion: DEMO-STRATEGY.md (approved at Gate 1)
 
@@ -14,8 +14,39 @@
 - **Pace:** Slower than feels natural for video. Auditors read the screen; let them.
 - **Pause discipline:** After each wow moment lands visually, hold the frame for 2-3 seconds before narration moves on. Let the audience screenshot.
 - **Jargon allowed:** OCIP, NCCI class code, twice-send rule, COI, disbursement report. Audience is insurance-literate.
+- **Pronunciation (TTS/narration):** say **OCIP as "oh-sip"** (one word, how auditors say it — not spelled out O-C-I-P). On-screen text keeps "OCIP".
 - **Never say:** "AI-powered", "single pane of glass", "magic", "intelligent", "leverage AI to". These trigger vendor fatigue.
 - **Always say:** "the AI did X" (active voice, attributes work explicitly). "You stay in control" (the load-bearing UX claim).
+
+---
+
+## Scene 0 — Onboarding (seamless setup) — NEW 2026-06-11
+
+> Added so the recording opens on the OnboardingModal → PasIntegrationSetup flow
+> instead of the already-connected dashboard. This pushes Scenes 1–7 by **+0:40**
+> (new total ~5:50). Downstream scene timecodes below are written for the old
+> 0:00 start — add 0:40 when recording with this scene in front.
+
+- **Time:** 0:00 to 0:40 (40 seconds)
+- **Screen:** `OnboardingModal.tsx` → `PasIntegrationSetup.tsx` → `PolicyIngestionLoader.tsx` → Dashboard
+- **Entry point:** Navigate to **`http://localhost:5173/?onboarding=1`**. The `?onboarding=1`
+  param forces the onboarding modal regardless of localStorage, so every take starts clean.
+- **Narration:**
+  > "Setup takes just minutes. You can connect directly to your policy administration system, or import your policies manually from a spreadsheet. For most carriers, the PAS integration is the way to go."
+  > *(during connect + ingestion)*
+  > "You enter your connection details, the platform establishes a secure connection, and your policies flow in automatically. No exports, no manual entry."
+- **Action:**
+  - 0:00 — Onboarding modal is up: *"Welcome to Lumif.ai Audit Platform · Get started by importing your policies."* Two cards: **Enable PAS Integration** and **Manual Import**.
+  - 0:08 — Click **Enable PAS Integration**. `PasIntegrationSetup` form opens. **Connection URL** and **API Key** are pre-filled (demo values), so **Connect & Import** is already enabled.
+  - 0:18 — Click **Connect & Import**. "Connecting to PAS · Establishing secure connection…" spinner (~2s).
+  - 0:22 — `PolicyIngestionLoader` runs, then **"Integration Complete! Successfully imported N policies."**
+  - 0:33 — Modal closes; the platform lands on the Dashboard (Scene 1 below).
+- **Wow:** No (setup / table-setting, but it earns the "minutes to value" claim).
+- **Data shown:**
+  - Two onboarding options (PAS integration vs. manual CSV/Excel import)
+  - PAS form: Connection URL + API Key (pre-filled for demo)
+  - Imported policy count from `importPoliciesFromPas()`
+- **Transition:** Auto-lands on Dashboard. Continue into Scene 1.
 
 ---
 
@@ -109,7 +140,7 @@
 
 ## Scene 5 — PEAK WOW: Differentiation (#3, Disbursement to sub extraction)
 
-- **Time:** 2:30 to 4:10 (100 seconds)
+- **Time:** 2:30 to 4:00 (90 seconds) — was 100s; the Likely-Not-a-Sub expand+move sub-scene (−10s) is cut, so all subsequent scenes shift 10s earlier and the total returns to ~5:00.
 - **Screen:** Acme Subcontractors tab → DisbursementExtractor component
 - **Narration (broken into beats):**
   - *Beat 0 (portal-link affordance, 2:30 to 2:35):*
@@ -121,9 +152,8 @@
   - *Beat 3 (when auditor drills into a Needs Review row, 3:10 to 3:50):*
     > "This is the part that matters. The auditor clicks into one that needs review. The AI shows the source line items it pulled from, and the reasoning behind the flag. The auditor decides. The AI just narrows the haystack."
   - *Beat 4 (after auditor confirms, 3:50 to 4:00):*
-    > "Moved to confirmed. The audit trail captures the AI's original classification and who made the final call."
-  - *Beat 5 (auditor catches an AI miss, 4:00 to 4:10):*
-    > "And when the AI gets it wrong: the auditor expands the 'Likely Not a Sub' bucket, spots a vendor that should be a sub, moves it. The AI is fallible. The auditor stays in control."
+    > "Moved to confirmed. The audit trail captures the AI's original classification and who made the final call. The auditor has full control here: any line can be reclassified, in either direction."
+  - *(Removed) Beat 5 — the "expand Likely Not a Sub bucket and move a row" sub-scene has been cut. The auditor's move-control is already stated in the voiceover, so demonstrating it on the low-value bucket added screen time without new signal.*
 - **Action:**
   - At 2:30, mouse moves to **Upload disbursement report** CTA. Below the CTA, a small text-link reads *"Or send portal link to the insured →"*. Mouse hovers over the link.
   - At 2:32, click the portal-link. `<SendPortalLinkModal>` slides in with pre-filled insured email (acme.construction@example.com) + single **Send** button.
@@ -131,10 +161,10 @@
   - At 2:35, file picker visual (no actual upload), 500ms then transition to ingestion loader.
   - From 2:35 to 2:43 — `<IngestionStageLoader>` runs 4 stages over 8 seconds with coral pulsing dot + stage text + thin progress line: "Parsing disbursement report..." → "Matching vendors..." → "Checking COIs..." → "Categorizing by confidence."
   - At 2:43 — loader fades out. From 2:43 to 2:50, prep for reveal (fade-in choreography below starts at 2:50).
-  - At 2:50 — **verdict bar fades in** (250ms): `6 AI Confirmed | 12 Need Review | 20 Likely Non-Subs` in large numerals at the top of the bucket area. Then **all 3 bucket sections fade in together** (400ms, NO per-row stagger):
+  - At 2:50 — **verdict bar fades in** (250ms): `6 AI Confirmed | 12 Need Review | 20 Likely Non-Subs` in large numerals at the top of the bucket area. (The verdict bar keeps all three counts — it's the aggregate "AI triaged everything" headline.) Then **both rendered bucket sections fade in together** (400ms, NO per-row stagger):
     - **AI Confirmed (6 vendors, green left-border, compact):** Vendor name, total paid, COI status (green check), `<ConfidenceChip>` rendered only when borderline (none in this section since all are 95-99%).
     - **Needs Review (12 vendors, amber left-border + subtle amber background tint, 50%+ vertical real estate):** Vendor name, total paid, `<ConfidenceChip>` shown for borderline values (75-85%). "Review" button per row.
-    - **Likely Not a Sub (20 vendors, gray left-border, collapsed by default):** Header shows count + category preview text: *"20 vendors flagged as: materials, fuel, equipment rental, professional services. Click to expand."*
+    - *(The "Likely Not a Sub" bucket is no longer rendered as its own section — its 20 count still shows in the verdict bar headline, but the expandable list is cut.)*
   - At 3:10, click "Review" on the first Needs Review row: **"BlueRidge Fabrication, LLC, $18,400"**.
   - `<DisbursementSourcePanel>` slides in from right (480px width, matches Pass A panel system). Shows:
     - **Panel header:** "BlueRidge Fabrication, LLC · $18,400 total" (context preservation per Norman)
@@ -148,18 +178,15 @@
     - Close affordances: X button top-right + click-outside + Esc key
   - At 3:50, click **Confirm as Sub**. Source panel slides out. Row animates out of Needs Review (slide-up + fade, 200ms), slides into AI Confirmed section (slide-in from above). Verdict bar count updates 6 → 7 with subtle bounce (300ms).
   - From 3:55 to 4:00, the new confirmed row shows **inline attribution at the row's right edge** (per Round 2 / Norman + Tufte): `✓ Confirmed · JD · 2:18 PM`, with **AI-original-classification preserved as subscript**: `AI: 75% Needs Review`.
-  - At 4:00, mouse moves to the collapsed "Likely Not a Sub" bucket header. Click to expand.
-  - At 4:02, the 20 rows reveal in a denser table treatment. Mouse moves to one row: **"Coastal Site Services, $87,600"**. Hover reveals `<RowActions>` dropdown with **"Move to..."** options (AI Confirmed / Needs Review / Likely Not Sub).
-  - At 4:05, click "Move to AI Confirmed". Row animates out of Likely Not (slide-up + fade), slides into AI Confirmed. Verdict bar updates 7 → 8 with bounce. New row gets inline attribution: `✓ Moved by JD · 2:19 PM` with subscript `AI: 22% Likely Not Sub`.
-  - At 4:08 to 4:10, hold on the updated AI Confirmed section showing both attributions (Confirm + Move-to).
+  - At 4:00, hold on the updated AI Confirmed section showing the confirm attribution, then move on. (The prior "expand Likely Not a Sub + move a row" beat is cut — Scene 5 now ends at 4:00.)
 - **Wow:** Yes (scorecard #3, PEAK).
 - **Data shown:**
   - Filename: `acme-disbursement-report-2025-Q4.csv`
-  - Bucket counts at start: 6 AI Confirmed / 12 Needs Review / 20 Likely Not a Sub (sum: 38)
-  - Bucket counts at end: 8 AI Confirmed / 11 Needs Review / 19 Likely Not a Sub (sum: 38)
+  - Verdict-bar counts (headline, unchanged through the scene): 6 AI Confirmed / 12 Needs Review / 20 Likely Non-Subs (sum: 38)
+  - Rendered bucket counts at start: 6 AI Confirmed / 12 Needs Review (Likely Not a Sub section not rendered)
+  - Rendered bucket counts at end: 7 AI Confirmed / 11 Needs Review (after the BlueRidge confirm)
   - Drill-in row: BlueRidge Fabrication, LLC, $18,400, 3 source payments (Q3 2025)
   - AI reasoning: 4 structured bullets (entity type, $ threshold, cadence, COI)
-  - Manual override row: Coastal Site Services, $87,600 (Likely Not → AI Confirmed)
   - Audit trail at row level: both the AI's original classification AND the auditor's final call preserved inline
   - Portal modal recipient email: acme.construction@example.com (fake for demo)
   - Full disbursement fixture (38 line items, $3.2M total) lives in `demo-fixtures/acme-disbursement.json`

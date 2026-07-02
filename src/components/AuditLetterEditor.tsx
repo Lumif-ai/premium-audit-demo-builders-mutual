@@ -60,9 +60,9 @@ interface AuditLetterEditorProps {
 // the type changes in the modal.
 
 const INTRO_BY_TYPE: Record<AuditType, string> = {
-  VIRTUAL: `This letter notifies you that a routine premium audit of the policy referenced above is now scheduled as a virtual review. An auditor will reach out within the next 5 business days to schedule a brief call. The audit reconciles reported payroll and classifications against actual exposures during the policy term and is a standard step before renewal.`,
-  FIELD: `This letter notifies you that a routine premium audit of the policy referenced above is now scheduled as an on-site field visit. An auditor will contact you within the next 5 business days to coordinate a visit window. Please have the records listed below available at the site on the visit date. The audit reconciles reported payroll and classifications against actual exposures during the policy term and is a standard step before renewal.`,
-  SELF_SERVICE: `This letter notifies you that a routine premium audit of the policy referenced above will be completed by mail-in records review — no call or site visit is required. Reply to this notice with the records listed below attached, and the Premium Audit Department will close the audit from there. The audit reconciles reported payroll and classifications against actual exposures during the policy term and is a standard step before renewal.`,
+  VIRTUAL: `This letter notifies you that a routine premium audit of the policy referenced above is now scheduled as a virtual review. An auditor will reach out within the next five business days to schedule a brief call. The audit reconciles the payroll and classifications you reported against the actual exposures during the policy term, and it is a standard step before renewal.`,
+  FIELD: `This letter notifies you that a routine premium audit of the policy referenced above is now scheduled as an on-site field visit. An auditor will contact you within the next five business days to coordinate a visit window. Please have the records listed below available at the site on the visit date. The audit reconciles the payroll and classifications you reported against the actual exposures during the policy term, and it is a standard step before renewal.`,
+  SELF_SERVICE: `This letter notifies you that a routine premium audit of the policy referenced above will be completed by mail-in records review, with no call or site visit required. Reply to this notice with the records listed below attached, and the Premium Audit Department will close the audit from there. The audit reconciles the payroll and classifications you reported against the actual exposures during the policy term, and it is a standard step before renewal.`,
 };
 
 // Common records expected on every audit.
@@ -73,40 +73,43 @@ const RECORDS_COMMON = [
 ];
 
 const DEADLINE_BY_TYPE: Record<AuditType, string> = {
-  VIRTUAL: `Submission deadline: {{DEADLINE_DATE}} — please have records ready at least 3 business days before your scheduled audit call. Reply to this notice with the records attached, or send them separately to audits@bmico.com.`,
-  FIELD: `Submission deadline: {{DEADLINE_DATE}} — please have records on hand at the site at least 5 days before the scheduled field visit. Pre-visit submissions may be sent to audits@bmico.com.`,
-  SELF_SERVICE: `Submission deadline: {{DEADLINE_DATE}} (30 days from this notice). Reply to this notice with all records attached, or send them in a separate email to audits@bmico.com. No call or site visit is required.`,
+  VIRTUAL: `Submission deadline: {{DEADLINE_DATE}}. Please have the records ready at least three business days before your scheduled audit call. You can reply to this notice with the records attached, or send them to audits@bmico.com.`,
+  FIELD: `Submission deadline: {{DEADLINE_DATE}}. Please have the records on hand at the site at least five days before the scheduled field visit. Pre-visit submissions may be sent to audits@bmico.com.`,
+  SELF_SERVICE: `Submission deadline: {{DEADLINE_DATE}} (30 calendar days from this notice). Reply to this notice with all records attached, or send them in a separate email to audits@bmico.com. No call or site visit is required.`,
 };
 
 const DEFAULT_SIGNOFF = `Best,
 {{AUDITOR_NAME}}
-Premium Audit Department · Builders Mutual Insurance Company`;
+Premium Audit Department, Builders Mutual Insurance Company`;
 
 const EMAIL_SUBJECT_BY_TYPE: Record<AuditType, string> = {
-  VIRTUAL: `Premium audit notification — virtual review — Policy {{POLICY_NUMBER}}`,
-  FIELD: `Premium audit notification — on-site visit — Policy {{POLICY_NUMBER}}`,
-  SELF_SERVICE: `Premium audit notification — mail-in records review — Policy {{POLICY_NUMBER}}`,
+  VIRTUAL: `Premium audit notification: virtual review (Policy {{POLICY_NUMBER}})`,
+  FIELD: `Premium audit notification: on-site visit (Policy {{POLICY_NUMBER}})`,
+  SELF_SERVICE: `Premium audit notification: mail-in records review (Policy {{POLICY_NUMBER}})`,
 };
 
 const EMAIL_BODY_BY_TYPE: Record<AuditType, string> = {
   VIRTUAL: `Hello,
 
-Your premium audit for policy {{POLICY_NUMBER}} will be conducted as a virtual review. An auditor will reach out within 5 business days to schedule a 30-minute call. Please find the formal notification letter attached — the required records and submission deadline are listed there. Reply to this email with any questions.
+Your premium audit for policy {{POLICY_NUMBER}} will be handled as a virtual review. An auditor will reach out within five business days to schedule a 30-minute call. The formal notification letter is attached; it lists the records we'll need and the submission deadline. Reply to this email with any questions.
 
-— {{AUDITOR_NAME}}
-Premium Audit Department · Builders Mutual Insurance Company`,
+Best,
+{{AUDITOR_NAME}}
+Premium Audit Department, Builders Mutual Insurance Company`,
   FIELD: `Hello,
 
-Your premium audit for policy {{POLICY_NUMBER}} will be conducted as an on-site field visit. An auditor will contact you within 5 business days to coordinate a visit window. Please find the formal notification letter attached — the required records and submission deadline are listed there. Reply to this email with any questions.
+Your premium audit for policy {{POLICY_NUMBER}} will be handled as an on-site field visit. An auditor will contact you within five business days to coordinate a visit window. The formal notification letter is attached; it lists the records we'll need and the submission deadline. Reply to this email with any questions.
 
-— {{AUDITOR_NAME}}
-Premium Audit Department · Builders Mutual Insurance Company`,
+Best,
+{{AUDITOR_NAME}}
+Premium Audit Department, Builders Mutual Insurance Company`,
   SELF_SERVICE: `Hello,
 
-Your premium audit for policy {{POLICY_NUMBER}} can be completed by mail-in records review — no call or site visit is required. Please find the formal notification letter attached with the records list. Reply to this email with the records attached, and the Premium Audit Department will close the audit from there.
+Your premium audit for policy {{POLICY_NUMBER}} can be completed by mail-in records review, with no call or site visit required. The formal notification letter is attached with the records list. Reply to this email with the records attached, and the Premium Audit Department will close the audit from there.
 
-— {{AUDITOR_NAME}}
-Premium Audit Department · Builders Mutual Insurance Company`,
+Best,
+{{AUDITOR_NAME}}
+Premium Audit Department, Builders Mutual Insurance Company`,
 };
 
 function recordsFor(auditType: AuditType): string[] {
@@ -272,7 +275,7 @@ export default function AuditLetterEditor({
       {/* Editor chrome / mode indicator */}
       <div className="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between gap-3">
         <span className="text-[11px] text-text-label uppercase tracking-wider">
-          Audit notification — preview
+          Audit notification preview
         </span>
         <span className="text-[10px] text-text-label flex items-center gap-2">
           {mode === "template" ? (
@@ -322,7 +325,7 @@ export default function AuditLetterEditor({
           <section className="px-6 py-5" aria-label="Email preview">
             {!emailChecked && (
               <div className="bg-accent-warning/10 border border-accent-warning/30 rounded px-3 py-2 text-[11px] text-text-secondary mb-3 font-sans">
-                Email channel is off. This preview is informational — toggle "Email" below to include it in the send.
+                Email channel is off. This preview is informational; toggle "Email" below to include it in the send.
               </div>
             )}
             <div className="flex items-center justify-end mb-3">
@@ -408,7 +411,7 @@ export default function AuditLetterEditor({
           <section className="px-8 py-8" aria-label="PDF letter preview">
             {!letterChecked && (
               <div className="bg-accent-warning/10 border border-accent-warning/30 rounded px-3 py-2 text-[11px] text-text-secondary mb-3 font-sans">
-                PDF letter channel is off. This preview is informational — toggle "Letter (PDF attached)" below to include it in the send.
+                PDF letter channel is off. This preview is informational; toggle "Letter (PDF attached)" below to include it in the send.
               </div>
             )}
             <div className="flex items-center gap-2 text-[11px] text-text-label uppercase tracking-wider font-sans mb-4">

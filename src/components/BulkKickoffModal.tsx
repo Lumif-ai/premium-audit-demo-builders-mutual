@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KickoffPipelineEntry } from "../services/mockDataService";
-import { setAuditType } from "../services/mockDataService";
+import {
+  setAuditType,
+  recommendTypeForPolicy,
+  getPreAuditTypeOverride,
+  setPreAuditTypeOverride,
+} from "../services/mockDataService";
 import type { AuditType } from "../types";
 import AuditLetterEditor, {
   buildDefaultLetterBody,
@@ -74,8 +79,18 @@ export default function BulkKickoffModal({
   // also persisted via setAuditType so AuditQueue / AuditOverview reflect it.
   const [typeOverrides, setTypeOverrides] = useState<Map<string, AuditType>>(new Map());
 
+  // For AUDIT-READY rows the type comes from the audit record; for PRE-AUDIT
+  // rows we fall back to the auditor's pre-audit pick, then the AI's
+  // policy-level recommendation — never a blind VIRTUAL default. This mirrors
+  // the AuditQueue row logic so every row shows a populated type dropdown.
   const effectiveTypeFor = (entry: KickoffPipelineEntry): AuditType =>
-    typeOverrides.get(entry.id) ?? entry.audit?.type ?? "VIRTUAL";
+    typeOverrides.get(entry.id) ??
+    entry.audit?.type ??
+    getPreAuditTypeOverride(entry.policy.id) ??
+    recommendTypeForPolicy(entry.policy).recommendedType;
+
+  const recommendationFor = (entry: KickoffPipelineEntry) =>
+    entry.audit?.auditTypeRecommendation ?? recommendTypeForPolicy(entry.policy);
 
   const updateTypeFor = (entry: KickoffPipelineEntry, next: AuditType) => {
     setTypeOverrides((prev) => {
@@ -84,6 +99,7 @@ export default function BulkKickoffModal({
       return map;
     });
     if (entry.audit) setAuditType(entry.audit.id, next);
+    else setPreAuditTypeOverride(entry.policy.id, next);
   };
   const onSendCompleteRef = useRef(onSendComplete);
 
@@ -442,24 +458,22 @@ export default function BulkKickoffModal({
                               letter template that this insured's letter uses.
                               Click + mousedown both stopped so the surrounding
                               label doesn't bubble to the row checkbox. */}
-                          {entry.audit && (
-                            <div
-                              className="flex-shrink-0"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
-                              }}
-                              onMouseDown={(e) => e.stopPropagation()}
-                            >
-                              <AuditTypeSelector
-                                size="sm"
-                                value={effectiveTypeFor(entry)}
-                                recommendation={entry.audit.auditTypeRecommendation}
-                                onChange={(next) => updateTypeFor(entry, next)}
-                                hideProvenance={alreadySent}
-                              />
-                            </div>
-                          )}
+                          <div
+                            className="flex-shrink-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              e.preventDefault();
+                            }}
+                            onMouseDown={(e) => e.stopPropagation()}
+                          >
+                            <AuditTypeSelector
+                              size="sm"
+                              value={effectiveTypeFor(entry)}
+                              recommendation={recommendationFor(entry)}
+                              onChange={(next) => updateTypeFor(entry, next)}
+                              hideProvenance={alreadySent}
+                            />
+                          </div>
                           <div className="text-[11px] text-text-label flex-shrink-0">
                             #{idx + 1}
                           </div>
