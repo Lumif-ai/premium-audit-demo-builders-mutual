@@ -1164,8 +1164,10 @@ export default function Workbench() {
             )}
             {/* Pass Z — Generate final audit report. Surfaces once findings
                 are available (NOT_STARTED audits don't have anything to report
-                on yet). */}
-            {!isNotStarted && suggestions.length > 0 && (
+                on yet). For Acme (audit-1) it also stays hidden until the
+                disbursement report is ingested — you can't finalize before the
+                subcontractor findings are in. */}
+            {!isNotStarted && suggestions.length > 0 && !(audit.id === "audit-1" && extractorState !== "loaded") && (
               <button
                 type="button"
                 onClick={() => navigate(`/audit/${audit.id}/report`)}

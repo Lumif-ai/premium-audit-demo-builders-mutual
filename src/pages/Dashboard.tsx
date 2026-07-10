@@ -12,10 +12,14 @@ export default function Dashboard() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(getPasSyncStatus());
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  // Check if onboarding has been completed
+  // Check if onboarding has been completed.
+  // `?onboarding=1` forces the modal regardless of localStorage so a recorded
+  // demo can always start at the onboarding flow (and re-run cleanly per take).
   useEffect(() => {
+    const forceOnboarding =
+      new URLSearchParams(window.location.search).get("onboarding") === "1";
     const onboardingCompleted = localStorage.getItem("onboarding_completed");
-    if (!onboardingCompleted) {
+    if (forceOnboarding || !onboardingCompleted) {
       setShowOnboarding(true);
     }
   }, []);

@@ -25,7 +25,7 @@
 
 **1:16** — Here's the first thing that's different. The AI found a likely misclassification: a steel erector coded as carpentry. And it shows you exactly what it found and why, the line in the transcript where the insured describes an iron crew, the payroll it would move, and the NCCI scope that supports the change.
 
-**1:33** — But notice what the AI doesn't do. It doesn't put a dollar figure in the box. That's the auditor's call. You read the evidence, you enter the impact, and you accept. The AI narrows the work down; you stay in control, and your name is on the decision.
+**1:33** — But notice what the AI doesn't do. It doesn't put a dollar figure in the box. That's the auditor's call. You read the evidence, you enter the impact, and you accept. The AI narrows the work down; you stay in control.
 
 **1:49** — Now, a large share of audits are field audits, with no recorded call to lean on. Watch what happens there. Instead of a transcript, the auditor simply uploads the field notes.
 

@@ -14,8 +14,10 @@ export default function PasIntegrationSetup({
   onBack,
 }: PasIntegrationSetupProps) {
   const [step, setStep] = useState<SetupStep>("form");
-  const [connectionUrl, setConnectionUrl] = useState("");
-  const [apiKey, setApiKey] = useState("");
+  // Pre-filled with demo values so the recorded click-through is a single click
+  // on "Connect & Import" (presenter can still type over them on camera).
+  const [connectionUrl, setConnectionUrl] = useState("https://pas.bmico.com/api/v2");
+  const [apiKey, setApiKey] = useState("gw-demo-key-0000-0000");
   const [policiesImported, setPoliciesImported] = useState(0);
 
   const handleConnect = async () => {

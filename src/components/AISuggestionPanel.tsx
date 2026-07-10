@@ -233,6 +233,24 @@ export default function AISuggestionPanel({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+          {/* AI recommendation — the recommended impact and the reasoning that derives it, together */}
+          {suggestion.suggestedImpact !== undefined && (
+            <section className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <svg className="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">AI recommendation</span>
+              </div>
+              <p className="text-xl font-semibold text-text-primary m-0 tabular-nums">
+                +${suggestion.suggestedImpact.toLocaleString()} <span className="text-caption font-normal text-text-muted">additional premium</span>
+              </p>
+              {suggestion.reclassNote && (
+                <p className="text-caption text-text-secondary leading-relaxed mt-1.5 m-0">{suggestion.reclassNote}</p>
+              )}
+            </section>
+          )}
+
           {/* What the AI found (read-only - this is the AI's claim; auditor commentary goes in Notes) */}
           <section>
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-text-label m-0 mb-2">What the AI found</h4>
@@ -249,9 +267,6 @@ export default function AISuggestionPanel({
                 "{suggestion.evidence.text}"
                 <footer className="block text-[11px] text-text-label mt-1.5 not-italic">{suggestion.evidence.attribution}</footer>
               </blockquote>
-              {suggestion.reclassNote && (
-                <p className="text-caption text-text-muted italic mt-2 m-0">{suggestion.reclassNote}</p>
-              )}
             </section>
           )}
 
