@@ -31,9 +31,9 @@ interface DisbursementExtractorProps {
 }
 
 const STAGES = [
-  "Parsing disbursement report...",
-  "Matching vendors...",
-  "Checking COIs...",
+  "Connecting to ADP...",
+  "Pulling disbursement register...",
+  "Matching vendors & checking COIs...",
   "Categorizing by confidence...",
 ];
 

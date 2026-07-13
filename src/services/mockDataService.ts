@@ -202,7 +202,7 @@ export function recommendTypeForPolicy(policy: Policy): PolicyTypeRecommendation
   ) {
     return {
       recommendedType: "FIELD",
-      reasoning: `${policy.industry} account on class ${primaryClass} — crew works at height; on-site headcount verification is more reliable than a phone call.`,
+      reasoning: `Basis: primary class ${primaryClass} (${policy.industry}) is at-height / structural work, $${(policy.writtenPremium / 1000).toFixed(0)}K premium. Crew headcount and site conditions drive the exposure here, so on-site verification is more reliable than a call.`,
       confidence: 88,
     };
   }
@@ -212,7 +212,7 @@ export function recommendTypeForPolicy(policy: Policy): PolicyTypeRecommendation
   if (policy.writtenPremium < 60000 && (policy.additionalStates?.length ?? 0) === 0) {
     return {
       recommendedType: "SELF_SERVICE",
-      reasoning: `$${(policy.writtenPremium / 1000).toFixed(0)}K premium, single-state ${policy.primaryState} ${industryLower} account — self-service is the default for low-touch accounts.`,
+      reasoning: `Basis: low premium ($${(policy.writtenPremium / 1000).toFixed(0)}K), single-state ${policy.primaryState}, ${industryLower}. Low-touch profile with limited class-code complexity — a guided questionnaire is sufficient, no auditor call needed.`,
       confidence: 80,
     };
   }
@@ -224,7 +224,7 @@ export function recommendTypeForPolicy(policy: Policy): PolicyTypeRecommendation
       : `${policy.primaryState} ${industryLower} account`;
   return {
     recommendedType: "VIRTUAL",
-    reasoning: `${stateNote} with $${(policy.writtenPremium / 1000).toFixed(0)}K premium — virtual call resolves class-code splits without an on-site visit.`,
+    reasoning: `Basis: ${stateNote}, $${(policy.writtenPremium / 1000).toFixed(0)}K premium, multiple class codes likely to need a split. A virtual call resolves the class-code allocation with the insured without the cost of an on-site visit.`,
     confidence: 70,
   };
 }

@@ -317,6 +317,14 @@ export default function BulkKickoffModal({
               <div className="text-caption text-text-secondary max-w-md mx-auto">
                 {selectedEntries.length === 1 ? "It stays" : "They stay"} in Upcoming Audits as "Notification sent" with the timeline step stamped. {selectedEntries.length === 1 ? "It moves" : "They move"} to Ongoing Audits once records arrive from the insured.
               </div>
+              {/* Pass AF (#4) — automated virtual-call setup beat. Kept light: a
+                  secondary confirmation, not a hero moment. */}
+              <div className="mt-4 inline-flex items-start gap-2 text-caption text-text-secondary bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 max-w-md mx-auto text-left">
+                <svg className="w-4 h-4 flex-shrink-0 mt-0.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>For virtual audits, the Teams call was scheduled automatically and the invite sent to the insured, no back-and-forth needed.</span>
+              </div>
             </div>
           ) : (
             <>

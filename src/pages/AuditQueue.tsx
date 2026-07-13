@@ -128,6 +128,10 @@ export default function AuditQueue() {
             <div className="text-caption font-medium text-text-primary">
               {lastBatchSize} audit {lastBatchSize === 1 ? "notification" : "notifications"} sent.
             </div>
+            {/* Pass AF (#4) — automated virtual-call setup confirmation. */}
+            <div className="text-caption text-text-secondary">
+              For virtual audits, the Teams call was scheduled automatically and the invite sent to the insured.
+            </div>
           </div>
           <button
             type="button"
@@ -174,13 +178,20 @@ export default function AuditQueue() {
                           <h3 className="text-body font-semibold text-text-primary truncate">
                             {entry.policy.name}
                           </h3>
-                          {entry.audit ? (
-                            <span className="text-[10px] uppercase tracking-wider text-text-label bg-gray-100 rounded px-1.5 py-0.5">
-                              Audit ready
-                            </span>
-                          ) : (
+                          {/* Lifecycle stage. Records-in = payroll/disbursement
+                              already auto-synced via integration, so the AI has
+                              everything it needs. No audit object yet = pre-audit. */}
+                          {!entry.audit ? (
                             <span className="text-[10px] uppercase tracking-wider text-text-label bg-gray-100 rounded px-1.5 py-0.5">
                               Pre-audit
+                            </span>
+                          ) : entry.audit.recordsReceived ? (
+                            <span className="text-[10px] uppercase tracking-wider text-accent-success bg-accent-success/10 rounded px-1.5 py-0.5">
+                              Records in · audit ready
+                            </span>
+                          ) : (
+                            <span className="text-[10px] uppercase tracking-wider text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">
+                              Awaiting records
                             </span>
                           )}
                           {sent ? (

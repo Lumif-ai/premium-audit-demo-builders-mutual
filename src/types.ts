@@ -55,6 +55,10 @@ export interface Audit {
   // Construction-specific: OCIP wrap-up project membership
   isOcipProject?: boolean;
   ocipProjectName?: string;
+  // Pass AF — whether all required records for this audit are already in
+  // (e.g. payroll auto-synced via ADP/Gusto). Drives the queue badge:
+  // audit + recordsReceived → "Audit ready"; audit only → "Awaiting records".
+  recordsReceived?: boolean;
   // Per-audit prior history. Absent for first-time / NOT_STARTED audits with no priors.
   priorAudit?: {
     lastAuditDate: string;          // human-friendly e.g. "Jan 15, 2025"

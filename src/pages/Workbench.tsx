@@ -85,9 +85,9 @@ function acceptForDocType(type?: string): string[] | undefined {
 }
 
 const DISBURSEMENT_STAGES = [
-  "Parsing disbursement report…",
-  "Matching vendors…",
-  "Checking COIs…",
+  "Connecting to ADP…",
+  "Pulling disbursement register…",
+  "Matching vendors & checking COIs…",
   "Categorizing by confidence…",
 ];
 
@@ -275,6 +275,13 @@ export default function Workbench() {
       accept: [".pdf", ".csv", ".xlsx", ".xls"],
     });
     if (files.length === 0) return;
+    updateExtractorState("loading");
+    setActiveTab("subcontractors"); // auto-navigate so the user watches the animation play
+  };
+  // Pass AF (#6) — ADP auto-sync path: no file picker. The payroll/disbursement
+  // register pulls straight from the payroll integration, so the auditor never
+  // handles a file. Directly kicks off the ingest animation.
+  const handleSyncDisbursementFromAdp = () => {
     updateExtractorState("loading");
     setActiveTab("subcontractors"); // auto-navigate so the user watches the animation play
   };
@@ -816,16 +823,17 @@ export default function Workbench() {
                   type="DISBURSEMENT_REPORT"
                   description={
                     extractorState === "empty"
-                      ? "Acme payroll register (CSV or PDF) — required for subcontractor extraction"
+                      ? "Acme payroll & disbursement register — pulls automatically from ADP, no upload needed"
                       : undefined
                   }
                   state={extractorState === "loaded" ? "parsed" : "empty-required"}
+                  uploadLabel="Sync from ADP"
                   metadata={
                     extractorState === "loaded"
-                      ? { receivedAt: "Just now", size: "1.2 MB", source: "uploaded by JD" }
+                      ? { receivedAt: "Just now", size: "1.2 MB", source: "synced from ADP" }
                       : undefined
                   }
-                  onUpload={handleStartDisbursementExtraction}
+                  onUpload={handleSyncDisbursementFromAdp}
                   onClick={
                     extractorState === "loaded" ? () => setActiveTab("subcontractors") : undefined
                   }

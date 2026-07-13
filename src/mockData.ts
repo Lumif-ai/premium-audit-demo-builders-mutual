@@ -281,6 +281,8 @@ export const audits: Audit[] = [
     assignedAuditor: "John Smith",
     predictedChangePercent: 5,
     volatility: "MEDIUM",
+    // Payroll already auto-synced via integration → all required records in.
+    recordsReceived: true,
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
@@ -895,7 +897,7 @@ export const aiSuggestions: AISuggestion[] = [
     confidence: 76,
     confidenceLabel: "Medium",
     reasoning:
-      "Acme's projected payroll grew from $1.29M to $1.45M year over year, with the entire delta coming from a new roofing crew added in Q2. Audit-uplift volatility at this segment runs 18–22% historically.\n\nMid-term endorsement allows BM to re-survey payroll mid-policy rather than waiting for the audit, reducing surprise exposure and dispute risk.",
+      "Acme's projected payroll grew from $1.29M to $1.45M year over year, with the entire delta coming from a new roofing crew added in Q2 — a class of work with higher exposure than the account's baseline. That mid-policy shift is exactly the kind of change an audit catches only after the fact.\n\nMid-term endorsement allows BM to re-survey payroll mid-policy rather than waiting for the audit, reducing surprise exposure and dispute risk.",
     manualRefs: [
       {
         manualType: "BASIC",
@@ -1179,79 +1181,13 @@ export const aiSuggestions: AISuggestion[] = [
     reclassNote: "Reduction-direction finding. Auditor enters the negative premium adjustment after reviewing the affected JR Sheet Metal payroll.",
     suggestedImpact: 0,
   },
-  // Pass P — three additional OCIP exclusion findings on Mountain View, sourced
-  // from sub-agent research across IRMI, NCCI, and wrap-up endorsement language.
-  {
-    id: "ai-mv-2",
-    auditId: "audit-11",
-    category: "WRAP_UP_EXCLUSION",
-    title: "Reclassify three project-coded clerical staff out of OCIP payroll",
-    description:
-      "Three administrative employees (project coordinator, AP clerk, document control) are charged 100% to OCIP project code 5403 with no documented site visits in timecards. NCCI standard exception class 8810 (Clerical) cannot be combined with construction codes and is excluded from wrap-up coverage.",
-    impactEstimate: "+$4,180 est. additional premium (move to GL policy at 8810 rate)",
-    impactDelta: 4180,
-    accepted: false,
-    confidence: 92,
-    confidenceLabel: "High",
-    reasoning:
-      "Standard exception classes (NCCI Rule 1-D-3) are non-wrap-eligible — they cannot be assigned to a construction class even when payroll is project-tagged. The Wilmington Town Center OCIP enrollment form (Section 4) limits covered payroll to employees with 'physical presence and labor performed at the designated jobsite'.\n\nPayroll review: $186,000 in 8810 payroll currently charged to 5403. Differential between the construction rate and the clerical rate is ~$2.24 per $100 of payroll. Adjustment of approximately $4,180 needs to be backed out of OCIP and added to Mountain View's GL workers' comp policy at the clerical rate.",
-    manualRefs: [
-      {
-        manualType: "BASIC",
-        jurisdiction: "NCCI",
-        section: "Rule 1-D-3",
-        description: "Standard Exception Classifications — clerical and outside sales cannot be combined with construction codes",
-      },
-      {
-        manualType: "STATE",
-        jurisdiction: "NC",
-        section: "WC 00 03 02",
-        description: "Designated Workplaces Exclusion Endorsement — removes coverage at OCIP project sites for standard exception classes",
-      },
-    ],
-    evidence: {
-      text: "Project coordinator, AP clerk, and document control staff coded 5403 on OCIP timesheets; no site-visit entries in Q3-Q4 timecards.",
-      attribution: "Mountain View payroll register · timecard audit",
-    },
-    sources: [
-      { id: "src-mv-2a", kind: "PAYROLL", name: "Payroll register Q3-Q4 2025", href: "/audit/audit-11/workbench#payroll" },
-      { id: "src-mv-2b", kind: "MANUAL", name: "NCCI Basic Manual Rule 1-D-3", href: "https://www.ncci.com/Articles/Pages/UW_basic-manual.aspx" },
-    ],
-    suggestedImpact: 4180,
-  },
-  {
-    id: "ai-mv-3",
-    auditId: "audit-11",
-    category: "WRAP_UP_EXCLUSION",
-    title: "Remove hauling subcontractor payroll improperly enrolled in wrap-up",
-    description:
-      "Coastal Aggregate Transport invoiced $312K for material delivery (sand, rebar, ready-mix haul) and was enrolled in the OCIP, but their drivers never performed labor at the jobsite. NCCI carves out drivers/haulers who only transport materials to/from the site.",
-    impactEstimate: "-$6,750 reduction (credit back OCIP-charged portion)",
-    impactDelta: -6750,
-    accepted: false,
-    confidence: 89,
-    confidenceLabel: "High",
-    reasoning:
-      "Trucking/hauling falls under class code 7219 (Trucking NOC) and is a standard exception — explicitly excluded from wrap-up coverage per IRMI guidance and the Wilmington OCIP Manual Section 3.2 ('Excluded Parties'). Coastal Aggregate Transport drivers transport materials from supplier yards to the jobsite but do not perform any on-site labor.\n\nMountain View's policy was charged a portion of this payroll as if it were on-site exposure. Audit removes the OCIP-charged premium, resulting in a ~$6,750 credit back to the policy.",
-    manualRefs: [
-      {
-        manualType: "BASIC",
-        jurisdiction: "NCCI",
-        section: "Rule 2-G",
-        description: "Standard Exceptions — trucking/hauling employees who only transport to/from the site",
-      },
-    ],
-    evidence: {
-      text: "Coastal Aggregate Transport invoices Q3-Q4 show 100% material delivery, zero on-site labor hours. OCIP enrollment certificate issued in error per IRMI 'Excluded Parties in Wrap-Up Programs' guidance.",
-      attribution: "Coastal Aggregate Transport invoices · IRMI exclusion criteria",
-    },
-    sources: [
-      { id: "src-mv-3a", kind: "DOCUMENT", name: "Coastal Aggregate Transport invoices", href: "/audit/audit-11/workbench#documents" },
-      { id: "src-mv-3b", kind: "MANUAL", name: "IRMI — Excluded Parties in Wrap-Up Programs", href: "https://www.irmi.com/articles/expert-commentary/excluded-parties-in-wrap-up-insurance-programs" },
-    ],
-    reclassNote: "Reduction-direction finding. OCIP-charged premium for hauling exposure is credited back to the policy.",
-    suggestedImpact: -6750,
-  },
+  // Pass P — additional OCIP exclusion finding on Mountain View, sourced from
+  // sub-agent research across IRMI, NCCI, and wrap-up endorsement language.
+  // (Two weaker findings removed 2026-07-13: the clerical reclass read as a
+  // class-code fix dressed as a wrap story, and the hauling credit had shaky
+  // mechanics — a hauling sub's payroll isn't the GC's exposure to begin with.
+  // Kept the two bulletproof cases: JR Sheet Metal enrolled→excluded (credit)
+  // and Piedmont tier-2 unenrolled→added, which show both directions cleanly.)
   {
     id: "ai-mv-4",
     auditId: "audit-11",

@@ -36,6 +36,7 @@ interface DocumentSlotProps {
   onUpload?: () => void;
   onClick?: () => void;            // for parsed: open preview
   isSelected?: boolean;
+  uploadLabel?: string;            // action button text (default "Upload"); e.g. "Sync from ADP"
 }
 
 export default function DocumentSlot({
@@ -47,6 +48,7 @@ export default function DocumentSlot({
   onUpload,
   onClick,
   isSelected,
+  uploadLabel = "Upload",
 }: DocumentSlotProps) {
   const tone = stateTone(state);
   const isClickable = state === "parsed" && !!onClick;
@@ -143,7 +145,7 @@ export default function DocumentSlot({
             }}
             className="inline-flex items-center gap-1 px-3 py-1.5 text-caption font-medium text-white bg-primary rounded-md hover:bg-primary/90 transition-colors"
           >
-            Upload
+            {uploadLabel}
           </button>
         )}
         {state === "empty-optional" && onUpload && (
@@ -155,7 +157,7 @@ export default function DocumentSlot({
             }}
             className="inline-flex items-center gap-1 px-3 py-1.5 text-caption font-medium text-primary border border-primary/30 hover:border-primary hover:bg-primary/5 rounded-md transition-colors"
           >
-            Upload
+            {uploadLabel}
           </button>
         )}
         {state === "parsing" && (
