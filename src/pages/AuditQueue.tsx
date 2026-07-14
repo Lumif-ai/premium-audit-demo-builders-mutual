@@ -128,10 +128,6 @@ export default function AuditQueue() {
             <div className="text-caption font-medium text-text-primary">
               {lastBatchSize} audit {lastBatchSize === 1 ? "notification" : "notifications"} sent.
             </div>
-            {/* Pass AF (#4) — automated virtual-call setup confirmation. */}
-            <div className="text-caption text-text-secondary">
-              For virtual audits, the Teams call was scheduled automatically and the invite sent to the insured.
-            </div>
           </div>
           <button
             type="button"

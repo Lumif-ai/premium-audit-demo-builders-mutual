@@ -13,9 +13,9 @@ interface MeetingRecordingUploadProps {
 export default function MeetingRecordingUpload({
   auditId,
   onUploadComplete,
-  onMeetingScheduled,
 }: MeetingRecordingUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [scheduled, setScheduled] = useState<"zoom" | "teams" | "gmeet" | null>(null);
   const [uploadType, setUploadType] = useState<"file" | "link" | null>(null);
   const [recordingLink, setRecordingLink] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -109,27 +109,34 @@ export default function MeetingRecordingUpload({
     );
   }
 
-  const handleScheduleMeeting = (platform: "zoom" | "teams") => {
-    // In a real app, this would open the scheduling interface
-    // For demo, we'll simulate creating a meeting link
-    const mockLink = platform === "zoom" 
-      ? `https://zoom.us/j/123456789?pwd=mockpassword`
-      : `https://teams.microsoft.com/l/meetup-join/19%3ameeting_mock123`;
-    
-    // Mark virtual audit scheduled as done immediately when meeting is scheduled
+  const handleScheduleMeeting = (platform: "zoom" | "teams" | "gmeet") => {
+    // Demo: scheduling the call marks the virtual-audit step done and "sends"
+    // the invite. It does not process a recording — that's the upload path below.
     markVirtualAuditScheduled(auditId);
-    
-    // Trigger refresh in parent component immediately to hide this section
-    if (onMeetingScheduled) {
-      onMeetingScheduled();
-    }
-    
-    setRecordingLink(mockLink);
-    // Auto-submit after a brief delay to simulate scheduling
-    setTimeout(() => {
-      handleUpload(mockLink, "link");
-    }, 500);
+    setScheduled(platform);
   };
+
+  if (scheduled) {
+    const label = scheduled === "zoom" ? "Zoom" : scheduled === "gmeet" ? "Google Meet" : "Teams";
+    return (
+      <QuoteInsightCard title="Add Meeting Recording">
+        <div className="flex items-center gap-4 p-5 rounded-lg border border-accent-success/30 bg-accent-success/5">
+          <span className="w-12 h-12 rounded-lg bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
+            <SystemLogo systemName={scheduled} className="h-8 w-8 object-contain" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-body font-semibold text-text-primary">{label} call scheduled</div>
+            <div className="text-caption text-text-muted">
+              The meeting invite was sent to the insured automatically. The recording will process here once the call is done.
+            </div>
+          </div>
+          <svg className="w-6 h-6 text-accent-success ml-auto flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+      </QuoteInsightCard>
+    );
+  }
 
   return (
     <QuoteInsightCard title="Add Meeting Recording">
@@ -139,7 +146,20 @@ export default function MeetingRecordingUpload({
         </p>
 
         {/* Scheduling Options - Primary CTAs */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
+          <button
+            onClick={() => handleScheduleMeeting("teams")}
+            className="flex flex-col items-center justify-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-primary hover:bg-primary/5 transition-all group"
+          >
+            <div className="w-16 h-16 flex items-center justify-center">
+              <SystemLogo systemName="teams" className="h-12 w-12 object-contain" />
+            </div>
+            <div className="text-center">
+              <span className="text-body font-semibold text-text-primary block">Schedule with Teams</span>
+              <span className="text-caption text-text-muted">Create a Teams meeting</span>
+            </div>
+          </button>
+
           <button
             onClick={() => handleScheduleMeeting("zoom")}
             className="flex flex-col items-center justify-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-primary hover:bg-primary/5 transition-all group"
@@ -154,15 +174,15 @@ export default function MeetingRecordingUpload({
           </button>
 
           <button
-            onClick={() => handleScheduleMeeting("teams")}
+            onClick={() => handleScheduleMeeting("gmeet")}
             className="flex flex-col items-center justify-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-primary hover:bg-primary/5 transition-all group"
           >
             <div className="w-16 h-16 flex items-center justify-center">
-              <SystemLogo systemName="teams" className="h-12 w-12 object-contain" />
+              <SystemLogo systemName="gmeet" className="h-12 w-12 object-contain" />
             </div>
             <div className="text-center">
-              <span className="text-body font-semibold text-text-primary block">Schedule with Teams</span>
-              <span className="text-caption text-text-muted">Create a Teams meeting</span>
+              <span className="text-body font-semibold text-text-primary block">Schedule with Google Meet</span>
+              <span className="text-caption text-text-muted">Create a Meet meeting</span>
             </div>
           </button>
         </div>
