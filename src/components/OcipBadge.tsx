@@ -6,7 +6,7 @@ interface OcipBadgeProps {
 // Tooltip on hover reveals the project name. Tufte-friendly: minimal ink, high signal.
 export default function OcipBadge({ projectName }: OcipBadgeProps) {
   const tooltip = projectName
-    ? `Owner Controlled Insurance Program — ${projectName}`
+    ? `Owner Controlled Insurance Program: ${projectName}`
     : "Owner Controlled Insurance Program";
   return (
     <span

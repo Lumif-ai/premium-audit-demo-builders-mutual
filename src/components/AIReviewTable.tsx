@@ -2,6 +2,10 @@ import { AISuggestion, Reviewer } from "../types";
 import { CURRENT_USER } from "../data/reviewers";
 import ConfidenceChip from "./ConfidenceChip";
 
+// Sign-aware currency: negatives (OCIP credits/reductions) render as "-$2,400",
+// not "$-2,400".
+const fmtMoney = (n: number) => `${n < 0 ? "-$" : "$"}${Math.abs(n).toLocaleString()}`;
+
 interface AIReviewTableProps {
   suggestions: AISuggestion[];
   selectedId: string | null;
@@ -186,11 +190,11 @@ export default function AIReviewTable({
                   {isAccepted && impactValue !== undefined ? (
                     <div className="flex flex-col">
                       <span className={`font-medium ${impactValue === 0 ? "text-text-muted font-normal" : "text-text-primary"}`}>
-                        ${impactValue.toLocaleString()}
+                        {fmtMoney(impactValue)}
                       </span>
                       {isModifiedFromAi && (
                         <span className="text-[10px] text-text-label">
-                          Modified from ${s.suggestedImpact!.toLocaleString()}
+                          Modified from {fmtMoney(s.suggestedImpact!)}
                         </span>
                       )}
                     </div>
@@ -198,7 +202,7 @@ export default function AIReviewTable({
                     <span className="text-text-label">—</span>
                   ) : s.suggestedImpact !== undefined ? (
                     <div className="flex flex-col">
-                      <span className="font-medium text-text-secondary">${s.suggestedImpact.toLocaleString()}</span>
+                      <span className="font-medium text-text-secondary">{fmtMoney(s.suggestedImpact)}</span>
                       <span className="text-[10px] text-text-label">AI suggested</span>
                     </div>
                   ) : (

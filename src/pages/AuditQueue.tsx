@@ -91,8 +91,13 @@ export default function AuditQueue() {
     setRefreshKey((k) => k + 1);
   };
 
-  const pending = pipeline.filter((e) => !e.notificationSent);
-  const pendingCount = pending.length;
+  // The notification letter's whole job is to request records and set a
+  // submission deadline. A row whose payroll already auto-synced has nothing to
+  // request, so it is not a letter recipient — it goes straight to "Start audit"
+  // (see the CTA below). The batch and the button badge both read from this one
+  // pool so they can't drift apart.
+  const letterPipeline = pipeline.filter((e) => !e.audit?.recordsReceived);
+  const pendingCount = letterPipeline.filter((e) => !e.notificationSent).length;
 
   return (
     <div className="space-y-6">
@@ -149,8 +154,19 @@ export default function AuditQueue() {
             <div>
               <h2 className="text-h2 text-text-primary font-semibold">Upcoming Audits</h2>
               <p className="mt-1 text-body text-text-muted">
-                Policies and audits awaiting an audit notification letter. Click any row to send individually, or use the bulk action above.
+                Policies and audits not yet started. Rows still waiting on records get a notification
+                letter; rows whose records already synced can start straight away. Each row carries
+                its audit type; change it from the dropdown.
               </p>
+            </div>
+            {/* The queue has always been due-date ordered (getKickoffPipeline sorts
+                ascending) but never said so. Stating it is what makes "urgent work
+                at the top" legible instead of coincidental. */}
+            <div className="flex items-center gap-1.5 text-caption text-text-muted whitespace-nowrap bg-gray-50 border border-gray-200 rounded-full px-3 py-1.5">
+              <svg className="w-3.5 h-3.5 text-text-label" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4 4m0 0l4-4m-4 4V4" />
+              </svg>
+              Ordered by <span className="text-text-primary font-medium">due date</span> · soonest first
             </div>
           </div>
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -179,7 +195,7 @@ export default function AuditQueue() {
                               everything it needs. No audit object yet = pre-audit. */}
                           {!entry.audit ? (
                             <span className="text-[10px] uppercase tracking-wider text-text-label bg-gray-100 rounded px-1.5 py-0.5">
-                              Pre-audit
+                              Not started
                             </span>
                           ) : entry.audit.recordsReceived ? (
                             <span className="text-[10px] uppercase tracking-wider text-accent-success bg-accent-success/10 rounded px-1.5 py-0.5">
@@ -238,34 +254,23 @@ export default function AuditQueue() {
                             );
                           })()}
                         </div>
-                        {/* AI reasoning line — italicized, shown for both
-                            AUDIT READY and PRE-AUDIT rows. */}
-                        {!sent && (() => {
-                          const rec = entry.audit?.auditTypeRecommendation
-                            ? entry.audit.auditTypeRecommendation
-                            : recommendTypeForPolicy(entry.policy);
-                          const recLabel =
-                            rec.recommendedType === "VIRTUAL"
-                              ? "Virtual"
-                              : rec.recommendedType === "FIELD"
-                                ? "Field"
-                                : "Self-service";
-                          return (
-                            <div className="mb-2 text-[11px] text-text-muted italic leading-snug max-w-3xl">
-                              <span className="text-primary font-medium not-italic">
-                                AI recommends {recLabel}
-                                {typeof rec.confidence === "number" && (
-                                  <span className="text-text-label font-normal not-italic">
-                                    {" "}
-                                    · {rec.confidence}% confidence
-                                  </span>
-                                )}
-                                :
-                              </span>{" "}
-                              {rec.reasoning}
-                            </div>
-                          );
-                        })()}
+                        {/* No basis/reasoning line. The audit type is a setting the
+                            row already carries and the chip above is the control to
+                            change it. Justifying the choice inline invites a debate
+                            about the choice; the type selector is the answer. */}
+                        {/* Records-in rows are audit-ready because payroll
+                            auto-synced from the carrier's payroll feed the moment
+                            the policy entered the window, so the audit can start
+                            without waiting on an initial records request. (Review
+                            may still surface follow-ups for the insured.) */}
+                        {!sent && entry.audit?.recordsReceived && (
+                          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-accent-success">
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                            </svg>
+                            Payroll synced from ADP · just now
+                          </div>
+                        )}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-caption">
                           <div>
                             <span className="text-text-label">Policy Number: </span>
@@ -310,7 +315,20 @@ export default function AuditQueue() {
                         </div>
                       </div>
                       <div className="ml-6 flex-shrink-0">
-                        {sent ? (
+                        {entry.audit?.recordsReceived ? (
+                          /* Records already in via ADP — skip the notify-and-wait
+                             step and go straight into the workbench. */
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/audit/${entry.audit!.id}/workbench`)}
+                            className="inline-flex items-center gap-1 text-caption font-medium text-primary hover:text-primary/80 hover:underline transition-colors"
+                          >
+                            Start audit
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </button>
+                        ) : sent ? (
                           <span className="inline-flex items-center gap-2 text-caption text-text-muted">
                             <svg className="w-4 h-4 text-accent-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -437,7 +455,7 @@ export default function AuditQueue() {
       <BulkKickoffModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        entries={pipeline}
+        entries={letterPipeline}
         preselectedId={preselectedId}
         onSendComplete={handleSendComplete}
       />

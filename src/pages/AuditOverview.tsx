@@ -137,7 +137,7 @@ export default function AuditOverview() {
           opening the Workbench. */}
       {acmeExtractorEmpty && (
         <DisbursementUploadCta
-          description="Open the Workbench to upload the Acme payroll register and surface subcontractor findings."
+          description="Open the Workbench to sync the Acme check register from QuickBooks and surface subcontractor findings."
           ctaLabel="Open Workbench"
           onCta={() => navigate(`/audit/${audit.id}/workbench`)}
         />

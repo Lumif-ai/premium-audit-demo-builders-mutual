@@ -196,7 +196,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "Multi-state exposure (NC + SC + VA) and HIGH prior-audit volatility — needs a live conversation to walk class-code splits with the insured.",
+        "Multi-state exposure (NC + SC + VA) and HIGH prior-audit volatility, so it needs a live conversation to walk class-code splits with the insured.",
       confidence: 78,
     },
     misclassifiedWorkers: 4,
@@ -243,7 +243,7 @@ export const audits: Audit[] = [
       },
       {
         id: "step-3",
-        label: "Payroll connected (Gusto)",
+        label: "Payroll connected (ADP)",
         icon: "payroll",
         timestamp: getTimestampRelativeToToday(-50, 11),
         status: "DONE",
@@ -276,8 +276,14 @@ export const audits: Audit[] = [
     policyId: "policy-2",
     type: "VIRTUAL",
     status: "NOT_STARTED",
-    triggeredAt: getTimestampRelativeToToday(37, 10), // Triggered 37 days from now
-    dueDate: getTimestampRelativeToToday(68, 0), // Due in 68 days
+    // Triggered when the policy entered the audit window, which is what kicked
+    // off the ADP payroll sync. Must stay in the PAST: this audit already shows
+    // "records in", and it cannot have been triggered after its own due date.
+    triggeredAt: getTimestampRelativeToToday(-3, 10), // Triggered 3 days ago
+    // Records are already in, so this is the most actionable row in the queue.
+    // A 68-day horizon buried it 4th in the due-date sort and made the one row
+    // you can start today look like the least urgent thing on the page.
+    dueDate: getTimestampRelativeToToday(30, 0), // Due in 30 days
     assignedAuditor: "John Smith",
     predictedChangePercent: 5,
     volatility: "MEDIUM",
@@ -286,7 +292,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "Residential renovation account with payroll integration but COI gaps flagged in prior audit — virtual call lets the auditor walk the sub ledger before records are uploaded.",
+        "Residential renovation account with payroll integration but COI gaps flagged in prior audit, so a virtual call lets the auditor walk the sub ledger before records are uploaded.",
       confidence: 68,
     },
     steps: [
@@ -319,7 +325,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "$125K concrete contractor, no prior audit on file with Builders Mutual — a virtual call establishes baseline class-code splits before the first findings review.",
+        "$125K concrete contractor, no prior audit on file with Builders Mutual, so a virtual call establishes baseline class-code splits before the first findings review.",
       confidence: 62,
     },
     steps: [
@@ -373,7 +379,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "FIELD",
       reasoning:
-        "Roofing class 5551 concentrates risk on the crew working at height — on-site headcount verification is more reliable than a phone call, and prior-audit volatility was HIGH.",
+        "Roofing class 5551 concentrates risk on the crew working at height, so on-site headcount verification is more reliable than a phone call, and prior-audit volatility was HIGH.",
       confidence: 88,
     },
     priorAudit: {
@@ -385,7 +391,7 @@ export const audits: Audit[] = [
       {
         state: "NC",
         classCode: "5551",
-        description: "Roofing — all kinds, including residential, commercial",
+        description: "Roofing, all kinds, including residential, commercial",
         payroll: 430000,
       },
     ],
@@ -433,7 +439,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "SELF_SERVICE",
       reasoning:
-        "$38K premium, single-state SC drywall account, LOW volatility and no class-code adjustments in the prior audit — mail-in payroll attestation is sufficient.",
+        "$38K premium, single-state SC drywall account, LOW volatility and no class-code adjustments in the prior audit, so mail-in payroll attestation is sufficient.",
       confidence: 82,
     },
     misclassifiedWorkers: 0,
@@ -482,7 +488,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "Carpentry / framing crew with payroll split across rough framing and finish work — virtual call resolves the class-code split without requiring an on-site visit.",
+        "Carpentry / framing crew with payroll split across rough framing and finish work, so a virtual call resolves the class-code split without requiring an on-site visit.",
       confidence: 70,
     },
     steps: [
@@ -529,7 +535,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "SELF_SERVICE",
       reasoning:
-        "$52K excavation account, single-state GA, LOW volatility, no FROI claim activity in the policy term — self-service is the default for low-touch accounts.",
+        "$52K excavation account, single-state GA, LOW volatility, no FROI claim activity in the policy term, so self-service is the default for low-touch accounts.",
       confidence: 80,
     },
     steps: [
@@ -562,7 +568,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "Class 5040 structural-steel erection with HIGH volatility — virtual call walks crew-code splits (5040 vs 5102) where prior audits have flagged misclassification.",
+        "Class 5040 structural-steel erection with HIGH volatility, so a virtual call walks crew-code splits (5040 vs 5102) where prior audits have flagged misclassification.",
       confidence: 75,
     },
     misclassifiedWorkers: 2,
@@ -584,7 +590,7 @@ export const audits: Audit[] = [
       },
       {
         id: "step-3",
-        label: "Payroll connected (Gusto)",
+        label: "Payroll connected (ADP)",
         icon: "payroll",
         timestamp: getTimestampRelativeToToday(-48, 11),
         status: "DONE",
@@ -626,7 +632,7 @@ export const audits: Audit[] = [
     auditTypeRecommendation: {
       recommendedType: "VIRTUAL",
       reasoning:
-        "OCIP wrap-up project — virtual call is required to walk the enrolled-vs-excluded sub list with the insured before the payroll register makes sense.",
+        "OCIP wrap-up project, so a virtual call is required to walk the enrolled-vs-excluded sub list with the insured before the payroll register makes sense.",
       confidence: 72,
     },
     misclassifiedWorkers: 0,
@@ -639,8 +645,8 @@ export const audits: Audit[] = [
       classCodeChangesCount: 0,
     },
     stateExposures: [
-      { state: "NC", classCode: "5403", description: "Carpentry — commercial", payroll: 1850000 },
-      { state: "NC", classCode: "5645", description: "Carpentry — residential", payroll: 420000 },
+      { state: "NC", classCode: "5403", description: "Carpentry, commercial", payroll: 1850000 },
+      { state: "NC", classCode: "5645", description: "Carpentry, residential", payroll: 420000 },
     ],
     steps: [
       { id: "step-1", label: "Audit triggered (PAS)", icon: "pas", timestamp: getTimestampRelativeToToday(-35, 9), status: "DONE" },
@@ -656,11 +662,11 @@ export const documents: Document[] = [
     id: "doc-1",
     auditId: "audit-1",
     type: "PAYROLL",
-    name: "Gusto Payroll Report 2025",
+    name: "ADP Payroll Report 2025",
     status: "PARSED",
     receivedAt: "Jan 15, 2026",
     sizeBytes: 2_415_000,
-    uploadedBy: "Gusto integration",
+    uploadedBy: "ADP integration",
   },
   {
     id: "doc-2",
@@ -735,7 +741,7 @@ export const documents: Document[] = [
     id: "doc-11",
     auditId: "audit-8",
     type: "PAYROLL",
-    name: "Gusto Payroll Export 2025",
+    name: "ADP Payroll Export 2025",
     status: "PARSED",
   },
   {
@@ -758,11 +764,11 @@ export const documents: Document[] = [
     id: "doc-mv-1",
     auditId: "audit-11",
     type: "PAYROLL",
-    name: "Gusto Payroll Report 2025",
+    name: "ADP Payroll Report 2025",
     status: "PARSED",
     receivedAt: "Apr 22, 2026",
     sizeBytes: 1_850_000,
-    uploadedBy: "Gusto integration",
+    uploadedBy: "ADP integration",
   },
   {
     id: "doc-mv-2",
@@ -897,7 +903,7 @@ export const aiSuggestions: AISuggestion[] = [
     confidence: 76,
     confidenceLabel: "Medium",
     reasoning:
-      "Acme's projected payroll grew from $1.29M to $1.45M year over year, with the entire delta coming from a new roofing crew added in Q2 — a class of work with higher exposure than the account's baseline. That mid-policy shift is exactly the kind of change an audit catches only after the fact.\n\nMid-term endorsement allows BM to re-survey payroll mid-policy rather than waiting for the audit, reducing surprise exposure and dispute risk.",
+      "Acme's projected payroll grew from $1.29M to $1.45M year over year, with the entire delta coming from a new roofing crew added in Q2, a class of work with higher exposure than the account's baseline. That mid-policy shift is exactly the kind of change an audit catches only after the fact.\n\nMid-term endorsement allows BM to re-survey payroll mid-policy rather than waiting for the audit, reducing surprise exposure and dispute risk.",
     manualRefs: [
       {
         manualType: "BASIC",
@@ -1044,7 +1050,7 @@ export const aiSuggestions: AISuggestion[] = [
         manualType: "SCOPES",
         jurisdiction: "NCCI",
         section: "Class 5645",
-        description: "Carpentry — detached one or two family dwellings",
+        description: "Carpentry, detached one or two family dwellings",
       },
     ],
   },
@@ -1054,7 +1060,7 @@ export const aiSuggestions: AISuggestion[] = [
     category: "MISCLASSIFICATION",
     title: "Iron erection vs. shop welding classification review",
     description:
-      "Current classification splits payroll between 5040 (Iron or steel erection — frame structures) and 3724 (Millwright work, shop welding). Payroll patterns and time on site suggest a higher share of field erection than currently coded. Review crew assignments vs. class code splits.",
+      "Current classification splits payroll between 5040 (Iron or steel erection, frame structures) and 3724 (Millwright work, shop welding). Payroll patterns and time on site suggest a higher share of field erection than currently coded. Review crew assignments vs. class code splits.",
     impactEstimate: "+$5,600 est. additional premium",
     impactDelta: 5600,
     accepted: false,
@@ -1132,7 +1138,7 @@ export const aiSuggestions: AISuggestion[] = [
         manualType: "SCOPES",
         jurisdiction: "NCCI",
         section: "Class 5538",
-        description: "Sheet metal work — parapet flashing, gutters, downspouts",
+        description: "Sheet metal work: parapet flashing, gutters, downspouts",
       },
     ],
     evidence: {
@@ -1155,13 +1161,13 @@ export const aiSuggestions: AISuggestion[] = [
     title: "Subcontractor JR Sheet Metal LLC enrolled in OCIP, exclude from exposure",
     description:
       "JR Sheet Metal LLC, working on the Mountain View Contractors retail buildout, is enrolled in the project OCIP (Owner Controlled Insurance Program). OCIP-enrolled subs are excluded from this carrier's exposure calculation per OCIP project agreement.",
-    impactEstimate: "Pending auditor review",
-    impactDelta: 0,
+    impactEstimate: "-$2,400 credit",
+    impactDelta: -2400,
     accepted: false,
     confidence: 96,
     confidenceLabel: "High",
     reasoning:
-      "Mountain View Contractors policy is tagged as part of OCIP project 'Wilmington Town Center Phase 3'. Project OCIP enrollment registry confirms JR Sheet Metal LLC as enrolled subcontractor effective 2025-09-01.\n\nWorkers' comp exposure for OCIP-enrolled subcontractors is covered under the OCIP master policy and excluded from individual carrier policies per OCIP agreement section 4.2.B. Affected period: approximately 18 weeks of JR Sheet Metal payroll on this project.\n\nThis is a reduction-direction finding: the AI is identifying exposure that should NOT be added to Builders Mutual's policy, not exposure to capture. Auditor to determine final premium adjustment (typically a reduction) based on payroll review.",
+      "Mountain View Contractors policy is tagged as part of OCIP project 'Wilmington Town Center Phase 3'. Project OCIP enrollment registry confirms JR Sheet Metal LLC as enrolled subcontractor effective 2025-09-01.\n\nWorkers' comp exposure for OCIP-enrolled subcontractors is covered under the OCIP master policy and excluded from individual carrier policies per OCIP agreement section 4.2.B. Affected period: approximately 18 weeks, about $30,000 of JR Sheet Metal payroll at class 5538 (Sheet Metal, $8.00 per $100), a credit of roughly $2,400.\n\nThis is a reduction-direction finding: the AI removes exposure that should NOT sit on Builders Mutual's policy. The auditor confirms the affected payroll before booking the credit.",
     manualRefs: [
       {
         manualType: "BASIC",
@@ -1178,8 +1184,8 @@ export const aiSuggestions: AISuggestion[] = [
       { id: "src-mv-1a", kind: "DOCUMENT", name: "OCIP enrollment registry", meta: "2025-09-01", href: "/audit/audit-11/workbench#documents" },
       { id: "src-mv-1b", kind: "MANUAL", name: "OCIP agreement § 4.2.B", href: "/audit/audit-11/workbench#ocip-agreement" },
     ],
-    reclassNote: "Reduction-direction finding. Auditor enters the negative premium adjustment after reviewing the affected JR Sheet Metal payroll.",
-    suggestedImpact: 0,
+    reclassNote: "Reduction-direction finding: the AI surfaces the OCIP exclusion as a credit; the auditor confirms the affected JR Sheet Metal payroll before booking it.",
+    suggestedImpact: -2400,
   },
   // Pass P — additional OCIP exclusion finding on Mountain View, sourced from
   // sub-agent research across IRMI, NCCI, and wrap-up endorsement language.
@@ -1192,10 +1198,15 @@ export const aiSuggestions: AISuggestion[] = [
     id: "ai-mv-4",
     auditId: "audit-11",
     category: "WRAP_UP_EXCLUSION",
-    title: "Back out tier-2 sub payroll never enrolled in Wilmington OCIP",
+    // Mirrors ai-mv-1's title structure on purpose. The two OCIP findings sit
+    // adjacent in the list, so "enrolled → exclude from exposure → credit" and
+    // "never enrolled → add to exposure → charge" now teach the same rule from
+    // both directions. The old "Back out ..." opened with a remove-verb on a
+    // +$2,950 charge, directly under a remove-verb that WAS a credit.
+    title: "Tier-2 sub Piedmont Welding never enrolled in OCIP, add payroll to exposure",
     description:
       "Piedmont Welding (hired by Mountain View's steel sub J&K Erectors as a tier-2 subcontractor) performed 6 weeks of on-site welding but has no OCIP enrollment certificate on file. Their $94,200 payroll was charged to project code as if covered.",
-    impactEstimate: "+$2,950 est. additional premium (back out of OCIP, owed to GL)",
+    impactEstimate: "+$2,950 est. additional premium (not covered by OCIP, owed on the GC policy)",
     impactDelta: 2950,
     accepted: false,
     confidence: 94,
@@ -1207,13 +1218,13 @@ export const aiSuggestions: AISuggestion[] = [
         manualType: "BASIC",
         jurisdiction: "NCCI",
         section: "Rule 2-E-1",
-        description: "Subcontractors — uninsured/unenrolled subs default to the upstream contractor's policy",
+        description: "Subcontractors: uninsured/unenrolled subs default to the upstream contractor's policy",
       },
       {
         manualType: "STATE",
         jurisdiction: "NC",
         section: "ISO CG 21 54",
-        description: "Exclusion — Designated Operations Covered by a Consolidated Insurance Program (reciprocal logic on the WC side)",
+        description: "Exclusion: Designated Operations Covered by a Consolidated Insurance Program (reciprocal logic on the WC side)",
       },
     ],
     evidence: {
@@ -1266,7 +1277,7 @@ export const quotes: Quote[] = [
     suggestedClassCodes: [
       {
         code: "5538",
-        description: "Sheet metal work — HVAC duct installation",
+        description: "Sheet metal work, HVAC duct installation",
         confidence: 0.85,
       },
       {
@@ -1293,7 +1304,7 @@ export const quotes: Quote[] = [
     suggestedClassCodes: [
       {
         code: "5213",
-        description: "Concrete or cement work — including demolition",
+        description: "Concrete or cement work, including demolition",
         confidence: 0.92,
       },
       {

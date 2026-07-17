@@ -418,13 +418,22 @@ export default function BulkKickoffModal({
                               <span className="text-caption font-medium text-text-primary truncate">
                                 {entry.policy.name}
                               </span>
-                              {entry.audit ? (
+                              {/* Mirrors the lifecycle badge in AuditQueue exactly.
+                                  This list previously carried its own 2-way
+                                  audit-ready/pre-audit split, so it kept saying
+                                  "Pre-audit" after the queue moved to "Not started"
+                                  and never showed the awaiting-records state. */}
+                              {!entry.audit ? (
                                 <span className="text-[10px] uppercase tracking-wider text-text-label bg-gray-100 rounded px-1.5 py-0.5">
-                                  Audit ready
+                                  Not started
+                                </span>
+                              ) : entry.audit.recordsReceived ? (
+                                <span className="text-[10px] uppercase tracking-wider text-accent-success bg-accent-success/10 rounded px-1.5 py-0.5">
+                                  Records in · audit ready
                                 </span>
                               ) : (
-                                <span className="text-[10px] uppercase tracking-wider text-text-label bg-gray-100 rounded px-1.5 py-0.5">
-                                  Pre-audit
+                                <span className="text-[10px] uppercase tracking-wider text-amber-700 bg-amber-100 rounded px-1.5 py-0.5">
+                                  Awaiting records
                                 </span>
                               )}
                               {alreadySent && (

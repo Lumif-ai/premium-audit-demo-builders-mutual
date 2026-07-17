@@ -20,6 +20,7 @@ import { AISuggestion, PremiumLineItem, Reviewer, RowMoveRecord } from "../types
 import { acmeDisbursement } from "../data/acmeDisbursement";
 import { calculatePremiumImpact, extractPrimaryClassCode, getNcciRate } from "../data/ncciRates";
 import { useFilePicker } from "../components/FilePickerProvider";
+import { getSystemLogo } from "../utils/logos";
 import type { CatalogContext } from "../data/fileCatalog";
 import {
   getAuditById,
@@ -85,10 +86,18 @@ function acceptForDocType(type?: string): string[] | undefined {
 }
 
 const DISBURSEMENT_STAGES = [
-  "Connecting to ADP…",
-  "Pulling disbursement register…",
+  "Connecting to QuickBooks…",
+  "Pulling cash-disbursements / check register…",
   "Matching vendors & checking COIs…",
   "Categorizing by confidence…",
+];
+
+// Payroll auto-sync (ADP) — the payroll register pulls from the carrier's
+// payroll processor, separate from the accounting/AP check register above.
+const PAYROLL_STAGES = [
+  "Connecting to ADP…",
+  "Pulling payroll register…",
+  "Mapping wages to class codes…",
 ];
 
 const FIELD_NOTES_STAGES = [
@@ -111,6 +120,9 @@ export default function Workbench() {
   const isNotStarted = audit?.status === "NOT_STARTED";
 
   const [activeTab, setActiveTab] = useState<string>("ai-review");
+  // Payroll auto-sync from ADP — manual trigger, mirrors the check-register
+  // sync but for the payroll processor. "loaded" means the register is in.
+  const [payrollSyncPhase, setPayrollSyncPhase] = useState<"empty" | "loading" | "loaded">("empty");
   // Pass Q / R — ad-hoc documents the auditor uploads (any type). Cosmetic for
   // demo: file is read for its name only, no parsing. Lives in component state
   // so it resets on reload.
@@ -819,18 +831,18 @@ export default function Workbench() {
                 />
               ) : audit.id === "audit-1" ? (
                 <DocumentSlot
-                  title="Disbursement report"
+                  title="Check register (cash disbursements)"
                   type="DISBURSEMENT_REPORT"
                   description={
                     extractorState === "empty"
-                      ? "Acme payroll & disbursement register — pulls automatically from ADP, no upload needed"
+                      ? "Acme cash-disbursements / check register, pulls automatically from QuickBooks, no upload needed"
                       : undefined
                   }
                   state={extractorState === "loaded" ? "parsed" : "empty-required"}
-                  uploadLabel="Sync from ADP"
+                  uploadLabel="Sync from QuickBooks"
                   metadata={
                     extractorState === "loaded"
-                      ? { receivedAt: "Just now", size: "1.2 MB", source: "synced from ADP" }
+                      ? { receivedAt: "Just now", size: "1.2 MB", source: "synced from QuickBooks" }
                       : undefined
                   }
                   onUpload={handleSyncDisbursementFromAdp}
@@ -1009,19 +1021,55 @@ export default function Workbench() {
       ),
       content: (
         <div className="space-y-3">
-          <div className="p-3 border border-gray-200 rounded-lg">
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="text-body font-medium text-text-primary">Gusto Integration</h4>
-              <span className="px-2 py-1 rounded-full text-caption font-medium bg-accent-success/10 text-accent-success">
-                Connected
-              </span>
+          {payrollSyncPhase === "loading" ? (
+            <IngestionStageLoader
+              stages={PAYROLL_STAGES}
+              totalDurationMs={4000}
+              onComplete={() => setPayrollSyncPhase("loaded")}
+            />
+          ) : payrollSyncPhase === "empty" ? (
+            <div className="p-4 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <img src={getSystemLogo("adp")} alt="ADP" className="h-4 w-auto" />
+                  <h4 className="text-body font-medium text-text-primary">ADP Payroll</h4>
+                </div>
+                <span className="px-2 py-1 rounded-full text-caption font-medium bg-gray-100 text-text-muted">
+                  Not synced
+                </span>
+              </div>
+              <p className="text-caption text-text-muted mb-3">
+                Pulls the payroll register straight from ADP and maps wages to class codes. No spreadsheet to request from the insured.
+              </p>
+              <button
+                type="button"
+                onClick={() => setPayrollSyncPhase("loading")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-caption font-medium text-white bg-primary hover:bg-primary/90 rounded-md transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Sync from ADP
+              </button>
             </div>
-            <div className="space-y-1 text-caption text-text-muted">
-              <p>Total Payroll: {formatCurrency(1450000)}</p>
-              <p>Period: Q1-Q4 2025</p>
-              <p>Last synced: Dec 5, 2025</p>
+          ) : (
+            <div className="p-4 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <img src={getSystemLogo("adp")} alt="ADP" className="h-4 w-auto" />
+                  <h4 className="text-body font-medium text-text-primary">ADP Payroll</h4>
+                </div>
+                <span className="px-2 py-1 rounded-full text-caption font-medium bg-accent-success/10 text-accent-success">
+                  Synced just now
+                </span>
+              </div>
+              <div className="space-y-1 text-caption text-text-muted">
+                <p>Total Payroll: {formatCurrency(1450000)}</p>
+                <p>Period: Q1-Q4 2025</p>
+                <p>Class codes mapped: 5403, 5474, 5183, 5606, 8810</p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       ),
     },
@@ -1204,7 +1252,7 @@ export default function Workbench() {
             has been run. Action switches the active tab to Documents (upload card). */}
         {audit.id === "audit-1" && !isNotStarted && extractorState === "empty" && (
           <DisbursementUploadCta
-            description="AI will surface subcontractor findings once the Acme payroll register is ingested."
+            description="AI will surface subcontractor findings once the check register syncs from QuickBooks."
             ctaLabel="Go to Documents"
             onCta={handleGoToDocuments}
           />

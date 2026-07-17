@@ -6,19 +6,19 @@
     "to": "2025-12-31"
   },
   "source": "Acme Construction GL Disbursement Report 2025-Q4 (uploaded 2026-05-24)",
-  "totalAmount": 1954327.50,
+  "totalAmount": 1954327.5,
   "totalLineItems": 38,
   "buckets": {
     "confirmedSubs": {
       "label": "AI Confirmed",
       "subtitle": "High confidence. COI on file. Already verified.",
-      "count": 6,
-      "totalPayments": 612400.00,
+      "count": 12,
+      "totalPayments": 655900.0,
       "rows": [
         {
           "id": "sub-001",
           "vendor": "Apex Drywall Solutions, LLC",
-          "totalPaid": 92400.00,
+          "totalPaid": 92400.0,
           "payments": 4,
           "frequency": "Quarterly",
           "coiOnFile": true,
@@ -32,7 +32,7 @@
         {
           "id": "sub-002",
           "vendor": "Cornerstone Concrete Specialists",
-          "totalPaid": 168200.00,
+          "totalPaid": 168200.0,
           "payments": 4,
           "frequency": "Project-based",
           "coiOnFile": true,
@@ -46,7 +46,7 @@
         {
           "id": "sub-003",
           "vendor": "Reliable Roofing Co.",
-          "totalPaid": 52600.00,
+          "totalPaid": 52600.0,
           "payments": 2,
           "frequency": "Project-based",
           "coiOnFile": true,
@@ -60,7 +60,7 @@
         {
           "id": "sub-004",
           "vendor": "ProElectric Contractors LLC",
-          "totalPaid": 84800.00,
+          "totalPaid": 84800.0,
           "payments": 12,
           "frequency": "Monthly",
           "coiOnFile": true,
@@ -74,7 +74,7 @@
         {
           "id": "sub-005",
           "vendor": "Northland Plumbing & Mechanical",
-          "totalPaid": 126500.00,
+          "totalPaid": 126500.0,
           "payments": 3,
           "frequency": "Project-based",
           "coiOnFile": true,
@@ -88,7 +88,7 @@
         {
           "id": "sub-006",
           "vendor": "Sterling Painting Services, LLC",
-          "totalPaid": 87900.00,
+          "totalPaid": 87900.0,
           "payments": 2,
           "frequency": "Project-based",
           "coiOnFile": true,
@@ -98,19 +98,103 @@
           "aiClassification": "Subcontractor",
           "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-07-22. NAICS 238320 Painting and Wall Covering Contractors.",
           "classCode": "5474 Painting"
+        },
+        {
+          "id": "sub-1005",
+          "vendor": "Coastline Glazing Services",
+          "totalPaid": 8000.0,
+          "payments": 2,
+          "frequency": "Project-based",
+          "coiOnFile": true,
+          "coiExpires": "2026-09-30",
+          "confidence": 97,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-09-30. NAICS 238150 Glass and Glazing Contractors. Payment cadence and scope match a curtainwall subcontract on the same job.",
+          "classCode": "5462 Glazing"
+        },
+        {
+          "id": "sub-1006",
+          "vendor": "ProGrade Tile & Stone",
+          "totalPaid": 7500.0,
+          "payments": 4,
+          "frequency": "Project-based",
+          "coiOnFile": true,
+          "coiExpires": "2026-06-30",
+          "confidence": 96,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-06-30. NAICS 238340 Tile and Terrazzo Contractors. Four project-based payments across the window consistent with an active interior-finish subcontract.",
+          "classCode": "5348 Ceramic Tile Work"
+        },
+        {
+          "id": "sub-1008",
+          "vendor": "Hawthorne Insulation LLC",
+          "totalPaid": 7500.0,
+          "payments": 2,
+          "frequency": "Project-based",
+          "coiOnFile": true,
+          "coiExpires": "2026-05-31",
+          "confidence": 96,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-05-31. NAICS 238310 Drywall and Insulation Contractors. Trade scope confirmed against the job cost ledger.",
+          "classCode": "5479 Insulation Work"
+        },
+        {
+          "id": "sub-1009",
+          "vendor": "Eastside Welding Services",
+          "totalPaid": 6000.0,
+          "payments": 1,
+          "frequency": "One-off",
+          "coiOnFile": true,
+          "coiExpires": "2026-11-30",
+          "confidence": 95,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-11-30. Field welding scope confirmed; certificate names Acme as additional insured for the same project period.",
+          "classCode": "3724 Welding (Field)"
+        },
+        {
+          "id": "sub-1010",
+          "vendor": "Mid-Atlantic Drywall",
+          "totalPaid": 9000.0,
+          "payments": 2,
+          "frequency": "Project-based",
+          "coiOnFile": true,
+          "coiExpires": "2026-07-31",
+          "confidence": 97,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-07-31. NAICS 238310 Drywall and Insulation Contractors. Recurring wallboard subcontract, certificate current through the audit window.",
+          "classCode": "5445 Wallboard Installation"
+        },
+        {
+          "id": "sub-1012",
+          "vendor": "Tri-State Demolition Co.",
+          "totalPaid": 5500.0,
+          "payments": 1,
+          "frequency": "One-off",
+          "coiOnFile": true,
+          "coiExpires": "2026-04-30",
+          "confidence": 96,
+          "confidenceLabel": "High",
+          "aiClassification": "Subcontractor",
+          "aiReasoning": "Confirmed subcontractor. COI on file, expires 2026-04-30. NAICS 238910 Site Preparation Contractors. Single demolition subcontract for site prep; certificate on file for the project period.",
+          "classCode": "5703 Building Wrecking"
         }
       ]
     },
     "needsReview": {
       "label": "Needs Review",
       "subtitle": "Possible subcontractors. No COI on file. Auditor decides.",
-      "count": 12,
-      "totalPayments": 115500.00,
+      "count": 6,
+      "totalPayments": 72000.0,
       "rows": [
         {
           "id": "rev-001",
           "vendor": "BlueRidge Fabrication, LLC",
-          "totalPaid": 10000.00,
+          "totalPaid": 10000.0,
           "payments": 3,
           "frequency": "Project-based",
           "coiOnFile": false,
@@ -119,22 +203,34 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Flagged as possible sub because: (1) vendor name contains 'LLC' indicating legal business entity, (2) total payments exceed $5,000 threshold for material-only vendors, (3) no recurring monthly cadence (consistent with project-based subcontract work), (4) no COI on file. Recommended action: request COI and W-9 from insured.",
           "aiReasoningBullets": [
-            "Vendor name contains 'LLC' — entity type consistent with contractor",
-            "Total payments exceed $5,000 threshold — above materials average for this insured",
-            "Payment cadence is project-based (3 payments in 60 days), not monthly — consistent with subcontract work",
-            "No COI on file — flagged for compliance verification"
+            "Vendor name contains 'LLC', an entity type consistent with a contractor",
+            "Total payments exceed the $5,000 threshold, above the materials average for this insured",
+            "Payment cadence is project-based (3 payments in 60 days), not monthly, which is consistent with subcontract work",
+            "No COI on file, so it is flagged for compliance verification"
           ],
           "sourcePayments": [
-            { "date": "2025-07-12", "amount": 3400.00, "reference": "INV-BR-7711" },
-            { "date": "2025-09-04", "amount": 4200.00, "reference": "INV-BR-7843" },
-            { "date": "2025-11-21", "amount": 2400.00, "reference": "INV-BR-7962" }
+            {
+              "date": "2025-07-12",
+              "amount": 3400.0,
+              "reference": "INV-BR-7711"
+            },
+            {
+              "date": "2025-09-04",
+              "amount": 4200.0,
+              "reference": "INV-BR-7843"
+            },
+            {
+              "date": "2025-11-21",
+              "amount": 2400.0,
+              "reference": "INV-BR-7962"
+            }
           ],
           "suggestedClassCode": "5040 Iron Erection or 3030 Steel Fabrication (verify scope)"
         },
         {
           "id": "rev-002",
           "vendor": "Carolina HVAC Solutions",
-          "totalPaid": 11000.00,
+          "totalPaid": 11000.0,
           "payments": 2,
           "frequency": "Project-based",
           "coiOnFile": false,
@@ -143,15 +239,23 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Ambiguous: vendor name suggests both contractor services and equipment installation. Two large payments could indicate either a service contract or one-off HVAC subcontract. No COI on file.",
           "sourcePayments": [
-            { "date": "2025-05-18", "amount": 5800.00, "reference": "CAR-HVAC-2208" },
-            { "date": "2025-10-02", "amount": 5200.00, "reference": "CAR-HVAC-2351" }
+            {
+              "date": "2025-05-18",
+              "amount": 5800.0,
+              "reference": "CAR-HVAC-2208"
+            },
+            {
+              "date": "2025-10-02",
+              "amount": 5200.0,
+              "reference": "CAR-HVAC-2351"
+            }
           ],
           "suggestedClassCode": "5538 Sheet Metal Work or 5183 Plumbing"
         },
         {
           "id": "rev-003",
           "vendor": "Granite State Excavation, Inc.",
-          "totalPaid": 12000.00,
+          "totalPaid": 12000.0,
           "payments": 1,
           "frequency": "One-off",
           "coiOnFile": false,
@@ -160,14 +264,18 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Single large payment to a corporate excavation entity. Likely project-specific subcontract for site preparation. NAICS 238910 Site Preparation Contractors. No COI on file.",
           "sourcePayments": [
-            { "date": "2025-03-14", "amount": 12000.00, "reference": "GSE-INV-4112" }
+            {
+              "date": "2025-03-14",
+              "amount": 12000.0,
+              "reference": "GSE-INV-4112"
+            }
           ],
           "suggestedClassCode": "6217 Excavation"
         },
         {
           "id": "rev-004",
           "vendor": "Skyline Iron Works LLC",
-          "totalPaid": 14000.00,
+          "totalPaid": 14000.0,
           "payments": 2,
           "frequency": "Project-based",
           "coiOnFile": false,
@@ -176,51 +284,23 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Two large payments to a fabrication LLC. Pattern strongly suggests structural steel subcontract. No COI on file. High likelihood of being a sub.",
           "sourcePayments": [
-            { "date": "2025-04-22", "amount": 7400.00, "reference": "SKY-2025-411" },
-            { "date": "2025-08-15", "amount": 6600.00, "reference": "SKY-2025-588" }
+            {
+              "date": "2025-04-22",
+              "amount": 7400.0,
+              "reference": "SKY-2025-411"
+            },
+            {
+              "date": "2025-08-15",
+              "amount": 6600.0,
+              "reference": "SKY-2025-588"
+            }
           ],
           "suggestedClassCode": "5040 Iron or Steel Erection"
         },
         {
-          "id": "rev-005",
-          "vendor": "Coastline Glazing Services",
-          "totalPaid": 8000.00,
-          "payments": 2,
-          "frequency": "Project-based",
-          "coiOnFile": false,
-          "confidence": 70,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "Glazing services to a corporate entity. Two project payments. Specialty trade pattern. No COI on file.",
-          "sourcePayments": [
-            { "date": "2025-06-08", "amount": 4200.00, "reference": "CST-GL-2025-31" },
-            { "date": "2025-11-04", "amount": 3800.00, "reference": "CST-GL-2025-79" }
-          ],
-          "suggestedClassCode": "5462 Glazing"
-        },
-        {
-          "id": "rev-006",
-          "vendor": "ProGrade Tile & Stone",
-          "totalPaid": 7500.00,
-          "payments": 4,
-          "frequency": "Project-based",
-          "coiOnFile": false,
-          "confidence": 65,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "Four payments over the audit window suggest recurring trade subcontract for interior finish work. Could also be small recurring material purchases. No COI on file.",
-          "sourcePayments": [
-            { "date": "2025-04-02", "amount": 2100.00, "reference": "PGT-1042" },
-            { "date": "2025-06-19", "amount": 1900.00, "reference": "PGT-1118" },
-            { "date": "2025-08-25", "amount": 1800.00, "reference": "PGT-1199" },
-            { "date": "2025-10-30", "amount": 1700.00, "reference": "PGT-1264" }
-          ],
-          "suggestedClassCode": "5348 Ceramic Tile Work"
-        },
-        {
           "id": "rev-007",
           "vendor": "Riverside Sheet Metal",
-          "totalPaid": 14000.00,
+          "totalPaid": 14000.0,
           "payments": 3,
           "frequency": "Project-based",
           "coiOnFile": false,
@@ -229,66 +309,28 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Three project-spaced payments to a sheet metal specialty. Pattern matches HVAC subcontract. No COI on file. Recommend follow-up.",
           "sourcePayments": [
-            { "date": "2025-03-30", "amount": 5100.00, "reference": "RSM-3301" },
-            { "date": "2025-07-18", "amount": 4600.00, "reference": "RSM-3402" },
-            { "date": "2025-11-12", "amount": 4300.00, "reference": "RSM-3511" }
+            {
+              "date": "2025-03-30",
+              "amount": 5100.0,
+              "reference": "RSM-3301"
+            },
+            {
+              "date": "2025-07-18",
+              "amount": 4600.0,
+              "reference": "RSM-3402"
+            },
+            {
+              "date": "2025-11-12",
+              "amount": 4300.0,
+              "reference": "RSM-3511"
+            }
           ],
           "suggestedClassCode": "5538 Sheet Metal Work"
         },
         {
-          "id": "rev-008",
-          "vendor": "Hawthorne Insulation LLC",
-          "totalPaid": 7500.00,
-          "payments": 2,
-          "frequency": "Project-based",
-          "coiOnFile": false,
-          "confidence": 73,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "LLC, two project payments. Likely insulation subcontract. No COI on file.",
-          "sourcePayments": [
-            { "date": "2025-05-22", "amount": 4200.00, "reference": "HW-INS-2025-09" },
-            { "date": "2025-09-18", "amount": 3300.00, "reference": "HW-INS-2025-21" }
-          ],
-          "suggestedClassCode": "5479 Insulation Work"
-        },
-        {
-          "id": "rev-009",
-          "vendor": "Eastside Welding Services",
-          "totalPaid": 6000.00,
-          "payments": 1,
-          "frequency": "One-off",
-          "coiOnFile": false,
-          "confidence": 60,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "Single payment, no LLC suffix in name. Could be a small individual contractor or a one-off service vendor. Borderline. Recommend verification.",
-          "sourcePayments": [
-            { "date": "2025-07-29", "amount": 6000.00, "reference": "EWS-411" }
-          ],
-          "suggestedClassCode": "3724 Welding (Field) or 5040 Iron Erection"
-        },
-        {
-          "id": "rev-010",
-          "vendor": "Mid-Atlantic Drywall",
-          "totalPaid": 9000.00,
-          "payments": 2,
-          "frequency": "Project-based",
-          "coiOnFile": false,
-          "confidence": 76,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "Two project payments to a regional drywall vendor. Pattern matches secondary drywall sub (primary already on file as Apex). No COI on file.",
-          "sourcePayments": [
-            { "date": "2025-05-04", "amount": 5000.00, "reference": "MAD-2025-117" },
-            { "date": "2025-10-15", "amount": 4000.00, "reference": "MAD-2025-228" }
-          ],
-          "suggestedClassCode": "5445 Wallboard Installation"
-        },
-        {
           "id": "rev-011",
           "vendor": "Carolina Cladding & Siding",
-          "totalPaid": 11000.00,
+          "totalPaid": 11000.0,
           "payments": 3,
           "frequency": "Project-based",
           "coiOnFile": false,
@@ -297,27 +339,23 @@
           "aiClassification": "Possible Subcontractor",
           "aiReasoning": "Three project payments to a cladding specialty. Likely exterior finish subcontract. No COI on file.",
           "sourcePayments": [
-            { "date": "2025-04-12", "amount": 4400.00, "reference": "CCS-2025-088" },
-            { "date": "2025-08-04", "amount": 3500.00, "reference": "CCS-2025-176" },
-            { "date": "2025-11-28", "amount": 3100.00, "reference": "CCS-2025-244" }
+            {
+              "date": "2025-04-12",
+              "amount": 4400.0,
+              "reference": "CCS-2025-088"
+            },
+            {
+              "date": "2025-08-04",
+              "amount": 3500.0,
+              "reference": "CCS-2025-176"
+            },
+            {
+              "date": "2025-11-28",
+              "amount": 3100.0,
+              "reference": "CCS-2025-244"
+            }
           ],
           "suggestedClassCode": "5645 Carpentry, Residential or 5651 Carpentry, Detached"
-        },
-        {
-          "id": "rev-012",
-          "vendor": "Tri-State Demolition Co.",
-          "totalPaid": 5500.00,
-          "payments": 1,
-          "frequency": "One-off",
-          "coiOnFile": false,
-          "confidence": 82,
-          "confidenceLabel": "Medium",
-          "aiClassification": "Possible Subcontractor",
-          "aiReasoning": "Single payment to a demolition company. High likelihood of being a project subcontract for site prep. No COI on file.",
-          "sourcePayments": [
-            { "date": "2025-02-18", "amount": 5500.00, "reference": "TSD-1108" }
-          ],
-          "suggestedClassCode": "5703 Building Wrecking"
         }
       ]
     },
@@ -325,28 +363,215 @@
       "label": "Likely Not a Sub",
       "subtitle": "Materials, fuel, equipment rental, professional services. Auditor can override.",
       "count": 20,
-      "totalPayments": 1226427.50,
+      "totalPayments": 1226427.5,
       "rows": [
-        { "id": "non-001", "vendor": "Home Depot Pro", "totalPaid": 147800.00, "payments": 18, "confidence": 4, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "18 transactions across audit window with major construction retailer. Classic materials purchasing pattern." },
-        { "id": "non-002", "vendor": "Lowe's Pro Services", "totalPaid": 89400.00, "payments": 12, "confidence": 3, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Recurring small-medium transactions with major construction retailer." },
-        { "id": "non-003", "vendor": "United Rentals", "totalPaid": 76500.00, "payments": 8, "confidence": 5, "confidenceLabel": "Low", "aiClassification": "Equipment Rental", "aiReasoning": "National equipment rental vendor. 8 transactions consistent with project-by-project equipment needs." },
-        { "id": "non-004", "vendor": "BP Fleet Fuel", "totalPaid": 54200.00, "payments": 52, "confidence": 2, "confidenceLabel": "Low", "aiClassification": "Fuel", "aiReasoning": "Weekly fuel transactions. Vehicle / fleet operating expense." },
-        { "id": "non-005", "vendor": "Builders FirstSource", "totalPaid": 234600.00, "payments": 4, "confidence": 6, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Lumber and structural materials supplier. Four large material orders consistent with project lumber packages." },
-        { "id": "non-006", "vendor": "Carolina Steel Supply", "totalPaid": 187400.00, "payments": 3, "confidence": 8, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Raw steel material supplier. Three large orders. Verify these are materials, not steel erection labor (compare to Skyline Iron Works review item)." },
-        { "id": "non-007", "vendor": "Ferguson Plumbing Supply", "totalPaid": 62300.00, "payments": 6, "confidence": 4, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Plumbing materials wholesaler." },
-        { "id": "non-008", "vendor": "ABC Supply Co.", "totalPaid": 48900.00, "payments": 4, "confidence": 4, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Roofing materials supplier." },
-        { "id": "non-009", "vendor": "Sherwin-Williams", "totalPaid": 32400.00, "payments": 5, "confidence": 3, "confidenceLabel": "Low", "aiClassification": "Materials Supplier", "aiReasoning": "Paint and coatings retailer." },
-        { "id": "non-010", "vendor": "Smith & Associates LLP", "totalPaid": 18000.00, "payments": 1, "confidence": 5, "confidenceLabel": "Low", "aiClassification": "Professional Services", "aiReasoning": "Law firm. Professional services." },
-        { "id": "non-011", "vendor": "Chen Accounting Group PC", "totalPaid": 24000.00, "payments": 12, "confidence": 4, "confidenceLabel": "Low", "aiClassification": "Professional Services", "aiReasoning": "Monthly accounting services. Professional services." },
-        { "id": "non-012", "vendor": "ServiceMaster Cleaning", "totalPaid": 14200.00, "payments": 52, "confidence": 6, "confidenceLabel": "Low", "aiClassification": "Janitorial Service", "aiReasoning": "Weekly office cleaning. Note: if cleaning crew is on-site at job sites it could merit review, but pattern matches office cleaning." },
-        { "id": "non-013", "vendor": "SunBelt Rentals", "totalPaid": 43800.00, "payments": 6, "confidence": 5, "confidenceLabel": "Low", "aiClassification": "Equipment Rental", "aiReasoning": "Equipment rental vendor." },
-        { "id": "non-014", "vendor": "ADT Commercial Security", "totalPaid": 9600.00, "payments": 12, "confidence": 3, "confidenceLabel": "Low", "aiClassification": "Security Service", "aiReasoning": "Monthly security monitoring." },
-        { "id": "non-015", "vendor": "Verizon Wireless Business", "totalPaid": 7200.00, "payments": 12, "confidence": 2, "confidenceLabel": "Low", "aiClassification": "Telecom", "aiReasoning": "Monthly business wireless service." },
-        { "id": "non-016", "vendor": "Carolina Power & Light", "totalPaid": 14400.00, "payments": 12, "confidence": 2, "confidenceLabel": "Low", "aiClassification": "Utilities", "aiReasoning": "Monthly utility bill." },
-        { "id": "non-017", "vendor": "Crawford Insurance Brokers", "totalPaid": 42000.00, "payments": 1, "confidence": 4, "confidenceLabel": "Low", "aiClassification": "Insurance Premium", "aiReasoning": "Insurance brokerage payment. Annual premium." },
-        { "id": "non-018", "vendor": "Coastal Site Services", "totalPaid": 22000.00, "payments": 1, "confidence": 22, "confidenceLabel": "Low", "aiClassification": "Equipment Purchase", "aiReasoning": "Single large one-off payment without recurring cadence. Vendor name 'Site Services' suggests one-time equipment or capital expense rather than ongoing subcontract.", "aiReasoningBullets": ["Single payment pattern more typical of equipment purchases than service contracts", "Vendor name does not contain 'LLC' or 'Inc.' suffix", "No recurring payment cadence", "No COI on file (consistent with materials/equipment vendor)"], "suggestedClassCode": "6217 Excavation or 5703 Site Preparation (verify scope)" },
-        { "id": "non-019", "vendor": "State of NC DMV", "totalPaid": 4200.00, "payments": 6, "confidence": 2, "confidenceLabel": "Low", "aiClassification": "Government Fees", "aiReasoning": "Vehicle registration fees." },
-        { "id": "non-020", "vendor": "NC Dept of Revenue", "totalPaid": 93527.50, "payments": 4, "confidence": 2, "confidenceLabel": "Low", "aiClassification": "Tax Payment", "aiReasoning": "Quarterly tax payments." }
+        {
+          "id": "non-001",
+          "vendor": "Home Depot Pro",
+          "totalPaid": 147800.0,
+          "payments": 18,
+          "confidence": 4,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "18 transactions across audit window with major construction retailer. Classic materials purchasing pattern."
+        },
+        {
+          "id": "non-002",
+          "vendor": "Lowe's Pro Services",
+          "totalPaid": 89400.0,
+          "payments": 12,
+          "confidence": 3,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Recurring small-medium transactions with major construction retailer."
+        },
+        {
+          "id": "non-003",
+          "vendor": "United Rentals",
+          "totalPaid": 76500.0,
+          "payments": 8,
+          "confidence": 5,
+          "confidenceLabel": "Low",
+          "aiClassification": "Equipment Rental",
+          "aiReasoning": "National equipment rental vendor. 8 transactions consistent with project-by-project equipment needs."
+        },
+        {
+          "id": "non-004",
+          "vendor": "BP Fleet Fuel",
+          "totalPaid": 54200.0,
+          "payments": 52,
+          "confidence": 2,
+          "confidenceLabel": "Low",
+          "aiClassification": "Fuel",
+          "aiReasoning": "Weekly fuel transactions. Vehicle / fleet operating expense."
+        },
+        {
+          "id": "non-005",
+          "vendor": "Builders FirstSource",
+          "totalPaid": 234600.0,
+          "payments": 4,
+          "confidence": 6,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Lumber and structural materials supplier. Four large material orders consistent with project lumber packages."
+        },
+        {
+          "id": "non-006",
+          "vendor": "Carolina Steel Supply",
+          "totalPaid": 187400.0,
+          "payments": 3,
+          "confidence": 8,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Raw steel material supplier. Three large orders. Verify these are materials, not steel erection labor (compare to Skyline Iron Works review item)."
+        },
+        {
+          "id": "non-007",
+          "vendor": "Ferguson Plumbing Supply",
+          "totalPaid": 62300.0,
+          "payments": 6,
+          "confidence": 4,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Plumbing materials wholesaler."
+        },
+        {
+          "id": "non-008",
+          "vendor": "ABC Supply Co.",
+          "totalPaid": 48900.0,
+          "payments": 4,
+          "confidence": 4,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Roofing materials supplier."
+        },
+        {
+          "id": "non-009",
+          "vendor": "Sherwin-Williams",
+          "totalPaid": 32400.0,
+          "payments": 5,
+          "confidence": 3,
+          "confidenceLabel": "Low",
+          "aiClassification": "Materials Supplier",
+          "aiReasoning": "Paint and coatings retailer."
+        },
+        {
+          "id": "non-010",
+          "vendor": "Smith & Associates LLP",
+          "totalPaid": 18000.0,
+          "payments": 1,
+          "confidence": 5,
+          "confidenceLabel": "Low",
+          "aiClassification": "Professional Services",
+          "aiReasoning": "Law firm. Professional services."
+        },
+        {
+          "id": "non-011",
+          "vendor": "Chen Accounting Group PC",
+          "totalPaid": 24000.0,
+          "payments": 12,
+          "confidence": 4,
+          "confidenceLabel": "Low",
+          "aiClassification": "Professional Services",
+          "aiReasoning": "Monthly accounting services. Professional services."
+        },
+        {
+          "id": "non-012",
+          "vendor": "ServiceMaster Cleaning",
+          "totalPaid": 14200.0,
+          "payments": 52,
+          "confidence": 6,
+          "confidenceLabel": "Low",
+          "aiClassification": "Janitorial Service",
+          "aiReasoning": "Weekly office cleaning. Note: if cleaning crew is on-site at job sites it could merit review, but pattern matches office cleaning."
+        },
+        {
+          "id": "non-013",
+          "vendor": "SunBelt Rentals",
+          "totalPaid": 43800.0,
+          "payments": 6,
+          "confidence": 5,
+          "confidenceLabel": "Low",
+          "aiClassification": "Equipment Rental",
+          "aiReasoning": "Equipment rental vendor."
+        },
+        {
+          "id": "non-014",
+          "vendor": "ADT Commercial Security",
+          "totalPaid": 9600.0,
+          "payments": 12,
+          "confidence": 3,
+          "confidenceLabel": "Low",
+          "aiClassification": "Security Service",
+          "aiReasoning": "Monthly security monitoring."
+        },
+        {
+          "id": "non-015",
+          "vendor": "Verizon Wireless Business",
+          "totalPaid": 7200.0,
+          "payments": 12,
+          "confidence": 2,
+          "confidenceLabel": "Low",
+          "aiClassification": "Telecom",
+          "aiReasoning": "Monthly business wireless service."
+        },
+        {
+          "id": "non-016",
+          "vendor": "Carolina Power & Light",
+          "totalPaid": 14400.0,
+          "payments": 12,
+          "confidence": 2,
+          "confidenceLabel": "Low",
+          "aiClassification": "Utilities",
+          "aiReasoning": "Monthly utility bill."
+        },
+        {
+          "id": "non-017",
+          "vendor": "Crawford Insurance Brokers",
+          "totalPaid": 42000.0,
+          "payments": 1,
+          "confidence": 4,
+          "confidenceLabel": "Low",
+          "aiClassification": "Insurance Premium",
+          "aiReasoning": "Insurance brokerage payment. Annual premium."
+        },
+        {
+          "id": "non-018",
+          "vendor": "Coastal Site Services",
+          "totalPaid": 22000.0,
+          "payments": 1,
+          "confidence": 22,
+          "confidenceLabel": "Low",
+          "aiClassification": "Equipment Purchase",
+          "aiReasoning": "Single large one-off payment without recurring cadence. Vendor name 'Site Services' suggests one-time equipment or capital expense rather than ongoing subcontract.",
+          "aiReasoningBullets": [
+            "Single payment pattern more typical of equipment purchases than service contracts",
+            "Vendor name does not contain 'LLC' or 'Inc.' suffix",
+            "No recurring payment cadence",
+            "No COI on file (consistent with materials/equipment vendor)"
+          ],
+          "suggestedClassCode": "6217 Excavation or 5703 Site Preparation (verify scope)"
+        },
+        {
+          "id": "non-019",
+          "vendor": "State of NC DMV",
+          "totalPaid": 4200.0,
+          "payments": 6,
+          "confidence": 2,
+          "confidenceLabel": "Low",
+          "aiClassification": "Government Fees",
+          "aiReasoning": "Vehicle registration fees."
+        },
+        {
+          "id": "non-020",
+          "vendor": "NC Dept of Revenue",
+          "totalPaid": 93527.5,
+          "payments": 4,
+          "confidence": 2,
+          "confidenceLabel": "Low",
+          "aiClassification": "Tax Payment",
+          "aiReasoning": "Quarterly tax payments."
+        }
       ]
     }
   }

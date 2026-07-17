@@ -175,15 +175,15 @@ export default function ExportFindingsModal({
               {disbursementReport ? (
                 <>
                   <li className="flex items-center justify-between">
-                    <span>Subcontractors — AI Confirmed</span>
+                    <span>Subcontractors: AI Confirmed</span>
                     <span className="tabular-nums text-text-secondary">{confirmedSubs}</span>
                   </li>
                   <li className="flex items-center justify-between">
-                    <span>Subcontractors — Needs Review</span>
+                    <span>Subcontractors: Needs Review</span>
                     <span className="tabular-nums text-text-secondary">{needsReview}</span>
                   </li>
                   <li className="flex items-center justify-between">
-                    <span>Subcontractors — Likely Not A Sub</span>
+                    <span>Subcontractors: Likely Not A Sub</span>
                     <span className="tabular-nums text-text-secondary">{likelyNot}</span>
                   </li>
                   {subMoveCount > 0 && (

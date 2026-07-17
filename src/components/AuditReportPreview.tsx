@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Audit, Policy } from "../types";
 import { acmeDisbursement } from "../data/acmeDisbursement";
-import { getNcciRate } from "../data/ncciRates";
+import { getNcciRate, calculatePremiumImpact, extractPrimaryClassCode } from "../data/ncciRates";
 import {
   getReportFindings,
   type FindingWithDecision,
@@ -243,11 +243,21 @@ export default function AuditReportPreview({
   // Pass AD/AE — findings joined with the auditor's decisions. getReportFindings
   // returns the frozen snapshot once the report is issued, else the live set.
   // Single source for the findings section, the reconciliation, and the §3 flags.
-  const findings = getReportFindings(audit.id);
+  // Pass AF — the final statement reflects a COMPLETED audit. Session decisions
+  // reset on a fresh report load, so for the Acme hero audit we derive the
+  // audited result deterministically from fixtures: the steel-erector reclass
+  // and the BlueRidge sub are the two findings the auditor confirmed in the
+  // walkthrough. Other audits keep the live/issued decision set.
+  const isAcme = audit.id === "audit-1";
+  const rawFindings = getReportFindings(audit.id);
+  const findings = isAcme
+    ? rawFindings.map((f) =>
+        f.suggestion.category === "MISCLASSIFICATION"
+          ? { ...f, status: "accepted" as const, applied: f.aiEstimate }
+          : f,
+      )
+    : rawFindings;
   const confirmedFindings = findings.filter((f) => f.status === "accepted");
-  const identifiedTotal = findings.reduce((s, f) => s + f.aiEstimate, 0);
-  const confirmedTotal = findings.reduce((s, f) => s + f.applied, 0);
-  const confirmedCount = confirmedFindings.length;
   const dismissedCount = findings.filter((f) => f.status === "dismissed").length;
   // Confirmed reclassifications drive the §3 flag and the §4 reclass note rows.
   const confirmedReclasses = confirmedFindings.filter((f) => f.suggestion.fromClassCode);
@@ -263,13 +273,28 @@ export default function AuditReportPreview({
   // Sub schedule — for audit-1 (Acme) pull confirmed subs + needs-review subs
   // missing COIs. Suppressed entirely when the sub finding was reviewed out.
   const subsConfirmed =
-    audit.id === "audit-1" && !subFindingDismissed
+    isAcme && !subFindingDismissed
       ? acmeDisbursement.buckets.confirmedSubs.rows
       : [];
   const subsNeedingReview =
-    audit.id === "audit-1" && !subFindingDismissed
+    isAcme && !subFindingDismissed
       ? acmeDisbursement.buckets.needsReview.rows.filter((r) => r.coiOnFile !== true)
       : [];
+
+  // Uninsured-sub premium: identified = every no-COI sub; confirmed = the one the
+  // auditor moved in the walkthrough (BlueRidge). Same premium fn as the workbench,
+  // so the report reconciles to the AI IDENTIFIED figure exactly.
+  const subImpact = (r: { totalPaid: number; suggestedClassCode?: string }) =>
+    calculatePremiumImpact(r.totalPaid, extractPrimaryClassCode(r.suggestedClassCode));
+  const subsIdentifiedTotal = subsNeedingReview.reduce((s, r) => s + subImpact(r), 0);
+  const confirmedSubRows = subsNeedingReview.filter((r) => /blueridge/i.test(r.vendor));
+  const subsConfirmedTotal = confirmedSubRows.reduce((s, r) => s + subImpact(r), 0);
+
+  // Reconciliation totals: AI-review findings + uninsured-sub findings.
+  const identifiedTotal = findings.reduce((s, f) => s + f.aiEstimate, 0) + subsIdentifiedTotal;
+  const identifiedCount = findings.length + subsNeedingReview.length;
+  const confirmedTotal = findings.reduce((s, f) => s + f.applied, 0) + subsConfirmedTotal;
+  const confirmedCount = confirmedFindings.length + confirmedSubRows.length;
 
   // Manual premium by class (Pass AE) — audited payroll × NCCI rate ÷ 100, per
   // state exposure. Rates editable; payroll shared with the §4 exposure table.
@@ -336,7 +361,7 @@ export default function AuditReportPreview({
             </div>
             <div className="text-[11px] text-text-muted truncate">
               Policy {policy.policyNumber} ·{" "}
-              {issued ? `Issued ${fmtDate(issuedAt!)}` : "Draft — not yet issued"}
+              {issued ? `Issued ${fmtDate(issuedAt!)}` : "Draft, not yet issued"}
             </div>
           </div>
         </div>
@@ -368,7 +393,7 @@ export default function AuditReportPreview({
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
-              Issued — locked
+              Issued · locked
             </span>
           )}
         </div>
@@ -383,7 +408,7 @@ export default function AuditReportPreview({
             <span className="border-b border-dashed border-primary/50 bg-primary/[0.06] px-1 rounded-[3px]">
               dashed underline
             </span>{" "}
-            is editable — click to change it. The findings below reflect your
+            is editable. Click to change it. The findings below reflect your
             workbench decisions. Issuing locks the report.
           </span>
         </div>
@@ -416,7 +441,7 @@ export default function AuditReportPreview({
             </div>
 
             <h1 className="text-[24px] font-bold tracking-tight font-sans mb-1">
-              Premium Audit Report — Final Statement
+              Premium Audit Report: Final Statement
             </h1>
             <div className="text-[11px] uppercase tracking-wider text-text-label font-sans mb-4">
               {issued ? "Issued" : "Draft"}
@@ -429,7 +454,7 @@ export default function AuditReportPreview({
                 <EditRow
                   label="Policy period"
                   fieldKey="policyPeriod"
-                  fallback={`${fmtDate(policy.effectiveFrom)} — ${fmtDate(policy.effectiveTo)}`}
+                  fallback={`${fmtDate(policy.effectiveFrom)} to ${fmtDate(policy.effectiveTo)}`}
                 />
                 <CoverRow label="Audit type" value={auditTypeLabel(audit.type)} />
                 <EditRow
@@ -679,7 +704,7 @@ export default function AuditReportPreview({
                       reclassified from{" "}
                       <span className="font-mono">{f.suggestion.fromClassCode}</span> to{" "}
                       <span className="font-mono">{f.suggestion.toClassCode}</span>{" "}
-                      (premium impact {fmtCurrencyDelta(f.applied)} — see findings).
+                      (premium impact {fmtCurrencyDelta(f.applied)}, see findings).
                     </li>
                   ))}
                 </ul>
@@ -851,7 +876,7 @@ export default function AuditReportPreview({
               </table>
               {findings.length > 0 && confirmedCount === 0 && (
                 <p className="mt-2 text-[11px] text-primary font-sans">
-                  No findings confirmed yet — the audited premium below reflects $0
+                  No findings confirmed yet. The audited premium below reflects $0
                   in adjustments. Confirm findings in the workbench AI Review tab to
                   apply them here.
                 </p>
@@ -898,7 +923,7 @@ export default function AuditReportPreview({
                 </table>
               ) : (
                 <p className="text-[12px] font-sans text-text-secondary">
-                  Audited as filed — no exposure or classification adjustments were
+                  Audited as filed. No exposure or classification adjustments were
                   applied.
                 </p>
               )}
@@ -985,7 +1010,7 @@ export default function AuditReportPreview({
                 />
                 {!issued && (
                   <CoverRow
-                    label={`Findings identified (${findings.length})`}
+                    label={`Findings identified (${identifiedCount})`}
                     value={fmtCurrencyDelta(identifiedTotal)}
                   />
                 )}
@@ -1018,7 +1043,7 @@ export default function AuditReportPreview({
           <section className="report-section">
             <SectionHeader>Auditor's notes</SectionHeader>
             <p className="text-[11px] text-text-secondary mb-2 font-sans">
-              Narrative for material changes — class-code reclassifications, sub
+              Narrative for material changes: class-code reclassifications, sub
               inclusions, officer payroll caps, and any findings the insured may
               find unexpected.
             </p>

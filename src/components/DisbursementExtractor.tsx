@@ -31,8 +31,8 @@ interface DisbursementExtractorProps {
 }
 
 const STAGES = [
-  "Connecting to ADP...",
-  "Pulling disbursement register...",
+  "Connecting to QuickBooks...",
+  "Pulling cash-disbursements / check register...",
   "Matching vendors & checking COIs...",
   "Categorizing by confidence...",
 ];
@@ -171,7 +171,7 @@ export default function DisbursementExtractor({
             Disbursement data not yet extracted
           </h3>
           <p className="text-caption text-text-muted mb-4 max-w-md mx-auto">
-            AI will surface subcontractor findings here once the disbursement report has been ingested.
+            AI will surface subcontractor findings here once the check register has been ingested.
           </p>
           {onGoToDocuments && (
             <button

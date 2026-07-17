@@ -26,6 +26,10 @@ const LOGO_PATHS: Record<string, { local: string; cdn: string }> = {
     local: "/logos/gusto.png",
     cdn: "https://logo.clearbit.com/gusto.com",
   },
+  quickbooks: {
+    local: "/logos/quickbooks.svg",
+    cdn: "https://cdn.simpleicons.org/quickbooks/2CA01C",
+  },
   teams: {
     local: "/logos/teams.png",
     cdn: "https://logo.clearbit.com/teams.microsoft.com",
@@ -35,11 +39,11 @@ const LOGO_PATHS: Record<string, { local: string; cdn: string }> = {
     cdn: "https://st1.zoom.us/homepage/publish/primary/assets/images/zoom-logo-white.png",
   },
   gmeet: {
-    local: "/logos/gmeet.svg",
+    local: "/logos/gmeet-color.png",
     cdn: "https://logo.clearbit.com/meet.google.com",
   },
   googlemeet: {
-    local: "/logos/gmeet.svg",
+    local: "/logos/gmeet-color.png",
     cdn: "https://logo.clearbit.com/meet.google.com",
   },
   gmail: {

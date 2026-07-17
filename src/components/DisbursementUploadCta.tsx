@@ -16,7 +16,7 @@ export default function DisbursementUploadCta({
   description,
   ctaLabel,
   onCta,
-  title = "Disbursement report not yet synced",
+  title = "Check register not yet synced",
 }: DisbursementUploadCtaProps) {
   return (
     <div className="bg-primary/5 border border-primary/20 rounded-lg px-4 py-3 flex items-center gap-3 justify-between flex-wrap">
