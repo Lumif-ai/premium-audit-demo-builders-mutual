@@ -26,7 +26,7 @@ Now the part audit teams tell us is the real grind, pulling subcontractors out o
 
 Thirty-eight line items. The AI reads every one and surfaces the subcontractor payments, sorted by confidence. Twelve it's confident are subcontractors, with a certificate on file. And six that need a human look.
 
-Here's the part that matters. The auditor opens one of the twelve, BlueRidge Fabrication. The AI shows the payments it pulled from and why it flagged them, the entity type, the payment cadence, and crucially, no certificate of insurance on file. The auditor confirms it as a subcontractor, and the trail captures both the AI's original call and who made the final one.
+Here's the part that matters. The auditor opens one of the six, BlueRidge Fabrication. The AI shows the payments it pulled from and why it flagged them, the entity type, the payment cadence, and crucially, no certificate of insurance on file. The auditor confirms it as a subcontractor, and the trail captures both the AI's original call and who made the final one.
 
 When you net it out, that's about eighteen thousand three hundred dollars in additional premium on this one account, and every dollar of it traces back to evidence a human signed off on.
 
